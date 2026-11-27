@@ -1,0 +1,19 @@
+.env
+.DS_Store
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local SQLite data
+backend/data/
+*.db
+
+# Frontend
+node_modules/
+dist/
