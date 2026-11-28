@@ -75,3 +75,14 @@ A 2. szakaszt (szabályalapú kinyerés, ellenőrzés, irány) teljes egészébe
 Észrevétel: a `fattura_127-2026.pdf` határideje (`04/06/2026`) nem egyértelmű, mert a számlán egyik dátum sem dönti el a nap/hónap sorrendet. A helyes eredmény a május 5-i MNB EUR-árfolyammal számolt 2 744 euró, amelynek a júniusi kiadások között kell megjelennie. A sorrend a „Pagamento: 30 giorni data fattura” fizetési feltételből levezethető (május 5. + 30 nap = június 4.). Szabályként egyelőre nincs beépítve, így a számla most ellenőrzendő lesz, és kimarad a kimutatásból.
 
 Az ilyen nem egyértelmű eseteket a jövőben a felületen jelezzük, az okkal együtt. A jövőben a felületen meg lehessen nyitni a számlát, és kézzel lehessen felvinni a helyes értéket, például a határidőt. Ez az MVP-n túli bővítés: a PLAN.md UI1 döntése szerint az MVP-ben nincs kézi javítás.
+
+## 9. A 3. szakasz végrehajtása
+
+A 3. szakaszt (MNB-árfolyam és aggregálás) teljes egészében lefuttattam a `/efficient-implementation 3` paranccsal. Mind a három feladat elkészült, és a szakasz-ellenőrzés is lefutott. Az összes teszt átmegy (`pytest`: 158 teszt), a `ruff` és a `mypy` sem jelez hibát.
+
+Hozzáadott részek:
+- MNB SOAP-kliens: napi árfolyamok lekérése, az egység (`unit`) kiolvasása, újrapróbálás hálózati hibánál; a tesztek rögzített MNB-választ használnak, valódi hívás nélkül.
+- Árfolyam-kiválasztás a teljesítés napja szerint (hétvégén és munkaszüneti napon az előző jegyzés), a lekért időszakok nyilvántartása, átváltás egész forintra.
+- Aggregálás: havi idősor a fizetési határidő szerint, üres hónapokkal; partnerenkénti összesítő bejövő és kimenő oszloppal.
+
+A 16 referenciaszámlát a valódi MNB-árfolyammal is ellenőriztem: mind a 16 forintösszeg és árfolyam egyezik, a szombati teljesítéseknél a pénteki árfolyammal.

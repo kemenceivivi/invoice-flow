@@ -857,8 +857,8 @@ Eredmény: az MNB-kliens, az árfolyam-kiválasztás, a forintra váltás és a 
   - `fx/rates.py`: `Rate(currency: str, day: date, rate: Decimal, unit: int)`; `DateRange(start: date, end: date)` (zárt intervallum).
   - `fx/mnb_client.py`: `class MnbError(Exception)`; `MnbApi` Protocol a `get_rates(currency: str, start: date, end: date) -> list[Rate]`, `get_currencies() -> set[str]` és `get_date_interval() -> DateRange` metódusokkal; `MnbClient(url: str, timeout_s: float, transport: httpx.BaseTransport | None = None, retries: int = 2)` megvalósítja.
 
-- [ ] **Step 1: Valódi válasz rögzítése.** Futtasd a FELADAT.md 4. pontjának `curl` példáját `2026-03-01` és `2026-03-31` közötti időszakkal, és mentsd el a `rates_2026_03.xml` fájlba. (Az MNB nyilvános szolgáltatás, a fejlesztéshez szabadon hívható.) A `rates_jpy_unit100.xml` kézzel írt: egy nap, `<Rate unit="100" curr="JPY">245,12</Rate>`. A `fault.xml` egy `soap:Fault` válasz.
-- [ ] **Step 2: A hibás tesztek megírása**
+- [x] **Step 1: Valódi válasz rögzítése.** Futtasd a FELADAT.md 4. pontjának `curl` példáját `2026-03-01` és `2026-03-31` közötti időszakkal, és mentsd el a `rates_2026_03.xml` fájlba. (Az MNB nyilvános szolgáltatás, a fejlesztéshez szabadon hívható.) A `rates_jpy_unit100.xml` kézzel írt: egy nap, `<Rate unit="100" curr="JPY">245,12</Rate>`. A `fault.xml` egy `soap:Fault` válasz.
+- [x] **Step 2: A hibás tesztek megírása**
 
 ```python
 def client(handler: Callable[[httpx.Request], httpx.Response]) -> MnbClient:
@@ -896,15 +896,15 @@ def test_network_error_retried_then_raises() -> None:
     assert calls == 3
 ```
 
-- [ ] **Step 3: Futtatás.** `.venv/bin/pytest tests/test_mnb_client.py -v`. Elvárt: FAIL.
-- [ ] **Step 4: Megvalósítás.**
+- [x] **Step 3: Futtatás.** `.venv/bin/pytest tests/test_mnb_client.py -v`. Elvárt: FAIL.
+- [x] **Step 4: Megvalósítás.**
   - A kérés kézzel írt SOAP-boríték, a FELADAT.md példája szerint.
   - A válaszból kivesszük a `GetExchangeRatesResult` szövegét, ezt második `ElementTree.fromstring` hívással dolgozzuk fel. A tizedesvesszőt pontra cseréljük, és `Decimal`-t képzünk.
   - Ha a `unit` attribútum hiányzik, egy `GetCurrencyUnits` hívás pótolja.
   - A `get_currencies` a `GetCurrencies`, a `get_date_interval` a `GetDateInterval` művelettel dolgozik.
   - Hálózati hibánál, `5xx`-nél és feldolgozhatatlan XML-nél `retries` újrapróbálás után `MnbError`.
-- [ ] **Step 5: Futtatás.** Elvárt: PASS.
-- [ ] **Step 6: Commit-pont.** `feat: add MNB exchange rate SOAP client`
+- [x] **Step 5: Futtatás.** Elvárt: PASS.
+- [x] **Step 6: Commit-pont.** `feat: add MNB exchange rate SOAP client`
 
 ---
 
@@ -922,7 +922,7 @@ def test_network_error_retried_then_raises() -> None:
   - `to_huf(amount: Decimal, rate: Decimal, unit: int) -> int`;
   - `coverage_end(today: date, has_today_quote: bool) -> date`.
 
-- [ ] **Step 1: A hibás tesztek megírása**
+- [x] **Step 1: A hibás tesztek megírása**
 
 ```python
 D = date
@@ -969,10 +969,10 @@ def test_coverage_end() -> None:
     assert coverage_end(MON, has_today_quote=True) == MON
 ```
 
-- [ ] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_rates.py -v`. Elvárt: FAIL.
-- [ ] **Step 3: Megvalósítás.** `to_huf`: `(amount * rate / unit).quantize(Decimal("1"), rounding=ROUND_HALF_UP)`. A negatív összeg a nullától távolodva kerekedik, ami a `ROUND_HALF_UP` viselkedése. A `select_rate` a célnaptól visszafelé keresi az első jegyzést; ha közben egy le nem fedett napba ütközik, `None`.
-- [ ] **Step 4: Futtatás.** Elvárt: PASS.
-- [ ] **Step 5: Commit-pont.** `feat: select MNB rate by fulfillment date and convert to HUF`
+- [x] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_rates.py -v`. Elvárt: FAIL.
+- [x] **Step 3: Megvalósítás.** `to_huf`: `(amount * rate / unit).quantize(Decimal("1"), rounding=ROUND_HALF_UP)`. A negatív összeg a nullától távolodva kerekedik, ami a `ROUND_HALF_UP` viselkedése. A `select_rate` a célnaptól visszafelé keresi az első jegyzést; ha közben egy le nem fedett napba ütközik, `None`.
+- [x] **Step 4: Futtatás.** Elvárt: PASS.
+- [x] **Step 5: Commit-pont.** `feat: select MNB rate by fulfillment date and convert to HUF`
 
 ---
 
@@ -987,7 +987,7 @@ def test_coverage_end() -> None:
   - `MonthPoint(month: str, incoming: int, outgoing: int)`; `PartnerTotal(id: int, name: str, name_variants: list[str], incoming: int, outgoing: int)`;
   - `monthly_series(rows: Sequence[ReportRow]) -> list[MonthPoint]`; `partner_totals(rows: Sequence[ReportRow]) -> list[PartnerTotal]`.
 
-- [ ] **Step 1: A hibás tesztek megírása**
+- [x] **Step 1: A hibás tesztek megírása**
 
 ```python
 def row(due: str, direction: str, pid: int, name: str, huf: int) -> ReportRow:
@@ -1025,28 +1025,28 @@ def test_negative_credit_note_reduces_total() -> None:
     assert monthly_series([row("2026-01-01", "incoming", 1, "A", 100), row("2026-01-05", "incoming", 1, "A", -40)])[0].incoming == 60
 ```
 
-- [ ] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_aggregate.py -v`. Elvárt: FAIL.
-- [ ] **Step 3: Megvalósítás.**
+- [x] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_aggregate.py -v`. Elvárt: FAIL.
+- [x] **Step 3: Megvalósítás.**
   - **Megjelenített név:** a leggyakoribb névváltozat, holtversenynél a kódpont szerint legkisebb.
   - **Névváltozatok:** rendezett lista.
   - **Partnerek sorrendje:** `incoming + outgoing` csökkenő, holtversenynél név szerint.
-- [ ] **Step 4: Futtatás.** Elvárt: PASS.
-- [ ] **Step 5: Commit-pont.** `feat: aggregate monthly series and partner totals`
+- [x] **Step 4: Futtatás.** Elvárt: PASS.
+- [x] **Step 5: Commit-pont.** `feat: aggregate monthly series and partner totals`
 
 ---
 
 ### 3. szakasz ellenőrzése
 
-- [ ] A teljes `pytest`, `ruff` és `mypy` zöld.
-- [ ] Egy scratchpadben futó, eldobható szkript (nem a repóban) a 16 referenciaszámlára:
+- [x] A teljes `pytest`, `ruff` és `mypy` zöld.
+- [x] Egy scratchpadben futó, eldobható szkript (nem a repóban) a 16 referenciaszámlára:
   - kinyeri a mezőket az `extract_rules` függvénnyel;
   - devizánként egy `MnbClient.get_rates` hívással lekéri az árfolyamokat a valódi MNB-től;
   - kiválasztja az árfolyamot a `select_rate`, átváltja a `to_huf` függvénnyel;
   - összeveti az eredményt a referencia `arfolyam` és `huf` mezőjével.
 
   Elvárt: mind egyezik, a szombati teljesítéseknél a pénteki árfolyammal.
-- [ ] Ugyanez a szkript kiírja a 16 számla `monthly_series` és `partner_totals` eredményét. Elvárt: folyamatos hónapsor, a mi cégünk nem partner.
-- [ ] Állj meg, és foglald össze a szakaszt a felhasználónak.
+- [x] Ugyanez a szkript kiírja a 16 számla `monthly_series` és `partner_totals` eredményét. Elvárt: folyamatos hónapsor, a mi cégünk nem partner.
+- [x] Állj meg, és foglald össze a szakaszt a felhasználónak.
 
 ---
 
