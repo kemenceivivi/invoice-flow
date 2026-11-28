@@ -14,10 +14,11 @@ _MINUS_CLASS = r"\-\u2212"
 _GROUP = rf"[{_SPACES}.,']"
 _NUM = rf"(?:\d{{1,3}}(?:{_GROUP}\d{{3}})+|\d+)(?:[.,]\d+)?"
 
-# A number with an optional sign or parentheses; never part of a date, id or longer number.
+# A number with an optional sign or parentheses; never part of a date, id, longer number
+# or percentage.
 _AMOUNT_RE = re.compile(
     rf"(?<![\w.,/{_MINUS_CLASS}])(?P<open>\()?(?P<sign>[{_MINUS_CLASS}])?{_NUM}"
-    rf"(?![\d/]|[.,{_MINUS_CLASS}]\d)(?(open)\)|(?:-(?!\w))?)"
+    rf"(?![\d/]|[.,{_MINUS_CLASS}]\d|\s?%)(?(open)\)|(?:-(?!\w))?)"
 )
 
 _CURRENCY = r"(?:[^\W\d_]{1,3}\$|[^\W\d_]{1,6}\.?|[€$£¥])"

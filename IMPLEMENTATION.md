@@ -405,7 +405,7 @@ A szótár kiinduló tartalma nyelvenként (magyar, angol, német, francia, span
 | `proforma` | Díjbekérő, Proforma, Előlegbekérő, Pro forma invoice, Proformarechnung, Facture pro forma, Factura proforma, Fattura proforma, Faktura pro forma |
 | `fx_conversion` | Árfolyam, ÁFA forintban, HUF-ban, Exchange rate, Wechselkurs, Kurs, Taux de change, Tipo de cambio, Tasso di cambio |
 
-- [ ] **Step 1: A hibás tesztek megírása**
+- [x] **Step 1: A hibás tesztek megírása**
 
 ```python
 def ids(c: list[Candidate[str]]) -> list[str]:
@@ -447,14 +447,14 @@ def test_label_must_match_whole_words() -> None:
     assert find_all_labels(make_pdf([[(50, 100, "Totalbetrag Service")]])) == []
 ```
 
-- [ ] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_labels.py -v`. Elvárt: FAIL.
-- [ ] **Step 3: Megvalósítás.**
+- [x] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_labels.py -v`. Elvárt: FAIL.
+- [x] **Step 3: Megvalósítás.**
   - A `normalize_label_text` kisbetűsít, eltávolítja az ékezeteket (NFKD), a végéről a `:`, `#`, `.` karaktereket, és összevonja a szóközöket.
   - A címke csak egész szavakra illeszkedhet. Ha két találat átfed, a hosszabb nyer, kulcstól függetlenül.
   - Keresési sorrend: a szegmens maradéka a címke után, utána a sor jobbra eső szegmensei, végül legfeljebb 3 sor lefelé, ha a sor átfed a címke x-tartományával.
   - A keresés megáll a következő címkénél, és akkor is, ha a függőleges rés nagyobb a sormagasság kétszeresénél.
-- [ ] **Step 4: Futtatás.** Elvárt: PASS.
-- [ ] **Step 5: Commit-pont.** `feat: add multilingual label dictionary and label-value locator`
+- [x] **Step 4: Futtatás.** Elvárt: PASS.
+- [x] **Step 5: Commit-pont.** `feat: add multilingual label dictionary and label-value locator`
 
 ---
 
@@ -467,7 +467,7 @@ def test_label_must_match_whole_words() -> None:
 - Consumes: `find_all_labels`, `LabelHit` (Task 5), `find_tax_ids`, `tax_key` (Task 3), `Field`, `Issue`, `ISSUE_CODES` (Task 4).
 - Produces: `extract_parties(pdf: PdfText, hits: Sequence[LabelHit]) -> tuple[dict[FieldName, Field], list[Issue]]`. Az `issuer_name`, `issuer_tax_id`, `buyer_name`, `buyer_tax_id` mezőket tölti ki.
 
-- [ ] **Step 1: A hibás tesztek megírása**
+- [x] **Step 1: A hibás tesztek megírása**
 
 ```python
 def names(f: dict[FieldName, Field]) -> tuple[object, ...]:
@@ -515,15 +515,15 @@ def test_no_role_information() -> None:
     assert [i.code for i in issues] == ["party_roles_unclear"]
 ```
 
-- [ ] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_parties.py -v`. Elvárt: FAIL.
-- [ ] **Step 3: Megvalósítás.**
+- [x] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_parties.py -v`. Elvárt: FAIL.
+- [x] **Step 3: Megvalósítás.**
   - **Blokk:** a `seller` vagy `buyer` címke alatti sorok a címke oszlopában. A blokk a következő szerepkör-címkénél, egy nem fél-típusú címkénél (dátum, összeg) vagy egy kétsornyi résnél ér véget.
   - **Név:** a címke utáni szöveg ugyanabban a sorban, vagy a blokk első sora, amely nem cím, nem adószám és nem címke.
   - **Adószám:** a blokkban az első olyan jelölt, amelynek `tax_key` értéke `hu` vagy `eu_vat`; ha ilyen nincs, az első jelölt.
   - **Csak `buyer` címke van:** a kiállító az 1. oldal vevőblokkon kívüli első adószámának blokkja, a név ennek a blokknak az első sora.
   - **Egyik címke sincs:** `party_roles_unclear` (uncertain).
-- [ ] **Step 4: Futtatás.** Elvárt: PASS.
-- [ ] **Step 5: Commit-pont.** `feat: extract issuer and buyer blocks`
+- [x] **Step 4: Futtatás.** Elvárt: PASS.
+- [x] **Step 5: Commit-pont.** `feat: extract issuer and buyer blocks`
 
 ---
 
@@ -539,7 +539,7 @@ def test_no_role_information() -> None:
   - `pick_invoice_number(pdf: PdfText, hits: Sequence[LabelHit]) -> tuple[Field | None, list[Issue]]`;
   - `pick_dates(pdf: PdfText, hits: Sequence[LabelHit]) -> tuple[dict[FieldName, Field], list[Issue]]`, amely az `issue_date`, `fulfillment_date` és `due_date` mezőket tölti ki.
 
-- [ ] **Step 1: A hibás tesztek megírása**
+- [x] **Step 1: A hibás tesztek megírása**
 
 ```python
 @pytest.mark.parametrize("raw,expected", [
@@ -587,14 +587,14 @@ def test_conflicting_values_for_one_field() -> None:
     assert ("ambiguous_field", "due_date") in {(i.code, i.field) for i in issues}
 ```
 
-- [ ] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_rules_dates.py -v`. Elvárt: FAIL.
-- [ ] **Step 3: Megvalósítás.**
+- [x] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_rules_dates.py -v`. Elvárt: FAIL.
+- [x] **Step 3: Megvalósítás.**
   - A dátumsorrendet a `detect_date_order` adja a dokumentum összes `find_dates` találatából.
   - Mezőnként a jelöltek értéke alapján deduplikálunk. Ha egy mezőre több eltérő érték marad, `ambiguous_field`.
   - A fizetési feltételből (`payment_terms` címke, „N nap / days / Tage / jours / días / giorni / dni”, „Net N”) csak akkor számolunk határidőt, ha van kiállítási dátum és nincs határidő-címke. Ilyenkor a határidő a kiállítás + N nap, mellé `due_date_computed` (info).
   - Hiányzó mezőnél `missing_field` a mező nevével.
-- [ ] **Step 4: Futtatás.** Elvárt: PASS.
-- [ ] **Step 5: Commit-pont.** `feat: extract invoice number and the three dates`
+- [x] **Step 4: Futtatás.** Elvárt: PASS.
+- [x] **Step 5: Commit-pont.** `feat: extract invoice number and the three dates`
 
 ---
 
@@ -624,7 +624,7 @@ a legjobb nem üres szint jelöltjei, érték szerint deduplikálva (F3):
 credit_note és pozitív érték -> negáljuk, info credit_note
 ```
 
-- [ ] **Step 1: A hibás tesztek megírása**
+- [x] **Step 1: A hibás tesztek megírása**
 
 ```python
 FIX = Path(__file__).parent / "fixtures" / "pdf"
@@ -666,12 +666,12 @@ def test_kind_and_currency() -> None:
     assert pick_currency(pdf, find_all_labels(pdf)).value == "PLN"
 ```
 
-- [ ] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_amounts.py -v`. Elvárt: FAIL.
-- [ ] **Step 3: Megvalósítás** a fenti algoritmus szerint.
+- [x] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_amounts.py -v`. Elvárt: FAIL.
+- [x] **Step 3: Megvalósítás** a fenti algoritmus szerint.
   - **Pénznem:** a bruttó- és fizetendő-jelöltek sorában, vagy a hozzájuk tartozó oszlopfejlécben (`Összeg (EUR)`) álló pénznem dönt. Ha ott nincs, a dokumentum összegsoraiban leggyakoribb pénznem, az `fx_conversion` sorok kivételével.
   - **Számstílus:** a `detect_number_style` a dokumentum összes `find_amounts` találatán fut.
-- [ ] **Step 4: Futtatás.** Elvárt: PASS.
-- [ ] **Step 5: Commit-pont.** `feat: pick currency, gross total and document kind`
+- [x] **Step 4: Futtatás.** Elvárt: PASS.
+- [x] **Step 5: Commit-pont.** `feat: pick currency, gross total and document kind`
 
 ---
 
@@ -685,7 +685,7 @@ def test_kind_and_currency() -> None:
 - Consumes: Task 5–8.
 - Produces: `extract_rules(pdf: PdfText) -> Extraction`, `method="rules"`. A `proforma` típus `not_invoice` (fatal) hibát ad.
 
-- [ ] **Step 1: A hibás tesztek megírása**
+- [x] **Step 1: A hibás tesztek megírása**
 
 ```python
 FIX = Path(__file__).parent / "fixtures" / "pdf"
@@ -706,18 +706,18 @@ A `same` a PLAN.md 6. fejezetének „Hogyan mérjük” része szerint hasonlí
 
 `test_regression_local.py`: `pytest.mark.skipif(not EXPECTED.exists())` az `expected_invoices.json` hiányában. Az `invoices/<kulcs>` fájlt olvassa, a magyar kulcsokat (`szamlaszam`, `kiallito`, `kiallito_adoszam`, `vevo`, `vevo_adoszam`, `kiallitas`, `teljesites`, `hatarido`, `penznem`, `brutto`) a mezőkre képezi le. A `brutto` értéket `Decimal(str(v))`-ként veszi. Minden eltérést egyetlen üzenetben ír ki, számlánként és mezőnként.
 
-- [ ] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_extraction.py tests/test_regression_local.py -v`. Elvárt: FAIL.
-- [ ] **Step 3: `extract_rules` összeállítása.** `find_all_labels` egyszer fut, utána a Task 6–8 függvényei.
-- [ ] **Step 4: A fixtúra-tesztek zöldre futtatása.** Elvárt: `test_extraction.py` PASS.
-- [ ] **Step 5: Iterálás a valódi számlákon.** Futtasd a `test_regression_local.py`-t. Minden eltérésnél:
+- [x] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_extraction.py tests/test_regression_local.py -v`. Elvárt: FAIL.
+- [x] **Step 3: `extract_rules` összeállítása.** `find_all_labels` egyszer fut, utána a Task 6–8 függvényei.
+- [x] **Step 4: A fixtúra-tesztek zöldre futtatása.** Elvárt: `test_extraction.py` PASS.
+- [x] **Step 5: Iterálás a valódi számlákon.** Futtasd a `test_regression_local.py`-t. Minden eltérésnél:
   1. Nézd meg a sorokat a `python -m app.pdf.text` paranccsal.
   2. A szótárat vagy az általános szabályt javítsd. Kiállítóhoz, fájlnévhez vagy számlaszámhoz kötött elágazás tilos.
   3. Ha a javítás új elrendezést fed le, adj hozzá egy generált fixtúrát a `specs.py`-ban.
   4. Futtasd újra a teljes tesztcsomagot.
 
   Elvárt: mind a 16 referencia egyezik. Ami nem sikerül, azt a 21. feladat LLM-tartaléka viszi; ezt a README ismert korlátai közé is írd fel.
-- [ ] **Step 6: A teljes 100-as csomag diagnosztikája.** Egy eldobható szkript a scratchpadben, nem a repóban, amely mind a 100 PDF-en lefuttatja az `extract_rules` függvényt. Mezőnként megszámolja a hiányzó értékeket és az `uncertain` hibákat. Elvárt: a kimenet a felhasználónak szól, ő dönt, mely esetekre készüljön még referencia.
-- [ ] **Step 7: Commit-pont.** `feat: assemble rule-based extractor and measure against references`
+- [x] **Step 6: A teljes 100-as csomag diagnosztikája.** Egy eldobható szkript a scratchpadben, nem a repóban, amely mind a 100 PDF-en lefuttatja az `extract_rules` függvényt. Mezőnként megszámolja a hiányzó értékeket és az `uncertain` hibákat. Elvárt: a kimenet a felhasználónak szól, ő dönt, mely esetekre készüljön még referencia.
+- [x] **Step 7: Commit-pont.** `feat: assemble rule-based extractor and measure against references`
 
 ---
 
@@ -730,7 +730,7 @@ A `same` a PLAN.md 6. fejezetének „Hogyan mérjük” része szerint hasonlí
 - Consumes: `Extraction`, `PdfText`, normalizálók.
 - Produces: `validate(extraction: Extraction, pdf: PdfText) -> list[Issue]`. A kinyerő saját `issues` listáját nem ismétli, csak az új hibákat adja vissza. Mindkét kinyerő ugyanezt használja.
 
-- [ ] **Step 1: A hibás tesztek megírása**
+- [x] **Step 1: A hibás tesztek megírása**
 
 ```python
 def ext(**fields: Field) -> Extraction:
@@ -761,13 +761,13 @@ def test_due_before_issue_is_uncertain() -> None:
     assert issue.severity == "uncertain"
 ```
 
-- [ ] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_validate.py -v`. Elvárt: FAIL.
-- [ ] **Step 3: Megvalósítás.**
+- [x] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_validate.py -v`. Elvárt: FAIL.
+- [x] **Step 3: Megvalósítás.**
   - **Visszakereshetőség:** a `raw` szerepeljen a `line_id` sor szövegében (whitespace-normalizálva), és ugyanazzal a normalizálóval értelmezve adja a `value`-t.
   - **Számtani ellenőrzés:** `|nettó + ÁFA − bruttó| ≤ 0,01`; a jóváírásnál az abszolút értékekkel számolunk.
   - **Kötelező mezők:** mind a 10.
-- [ ] **Step 4: Futtatás.** Elvárt: PASS.
-- [ ] **Step 5: Commit-pont.** `feat: validate extracted invoices`
+- [x] **Step 4: Futtatás.** Elvárt: PASS.
+- [x] **Step 5: Commit-pont.** `feat: validate extracted invoices`
 
 ---
 
@@ -785,7 +785,7 @@ def test_due_before_issue_is_uncertain() -> None:
   - `classify(fields: InvoiceFields, full_text: str) -> Classification | Issue`;
   - `invoice_number_key(raw: str) -> str`; `diff(existing: InvoiceFields, new: InvoiceFields) -> list[str]`.
 
-- [ ] **Step 1: A hibás tesztek megírása**
+- [x] **Step 1: A hibás tesztek megírása**
 
 ```python
 def inv(issuer=("Alfa Kft.", "12345678-2-41"), buyer=("Nordwind Solutions Kft.", "26481937-2-43"), **kw) -> InvoiceFields:
@@ -824,22 +824,22 @@ def test_dedup_key_and_diff() -> None:
     assert diff(inv(), changed) == ["due_date", "gross_amount"]
 ```
 
-- [ ] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_domain.py -v`. Elvárt: FAIL.
-- [ ] **Step 3: Megvalósítás.**
+- [x] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_domain.py -v`. Elvárt: FAIL.
+- [x] **Step 3: Megvalósítás.**
   - Döntési sorrend: adószám alapján; ha a mi oldalunkon nincs adószám, az `is_own_name` dönt.
   - Ha a mi cégünk egyik oldalon sem azonosítható, de az `own_company_mentioned` igaz, `own_company_role_unclear`. Ha a szövegben sincs, `own_company_missing`.
   - A `diff` a `gross_amount`, `currency`, `issue_date`, `fulfillment_date`, `due_date` és `buyer_tax_id` (kulcs szerint) mezőket nézi, ábécérendben adja vissza őket.
-- [ ] **Step 4: A regressziós teszt kiegészítése** az `irany` (`bejovo` → `incoming`, `kimeno` → `outgoing`) összevetésével. Futtatás: elvárt PASS.
-- [ ] **Step 5: Commit-pont.** `feat: classify direction and partner, add duplicate key`
+- [x] **Step 4: A regressziós teszt kiegészítése** az `irany` (`bejovo` → `incoming`, `kimeno` → `outgoing`) összevetésével. Futtatás: elvárt PASS.
+- [x] **Step 5: Commit-pont.** `feat: classify direction and partner, add duplicate key`
 
 ---
 
 ### 2. szakasz ellenőrzése
 
-- [ ] A teljes `pytest`, `ruff` és `mypy` zöld.
-- [ ] `.venv/bin/pytest tests/test_regression_local.py -v`. Elvárt: a 16 referencia mezőnként és irányban egyezik. Ha nem, a megmaradt eltéréseket számlánként és mezőnként sorold fel.
-- [ ] A Task 9 6. lépésének diagnosztikája a 100 számlán. Elvárt: mezőnként a hiányzó értékek és az `uncertain` hibák száma, a legproblémásabb fájlok listájával.
-- [ ] Állj meg, és foglald össze a szakaszt a felhasználónak.
+- [x] A teljes `pytest`, `ruff` és `mypy` zöld.
+- [x] `.venv/bin/pytest tests/test_regression_local.py -v`. Elvárt: a 16 referencia mezőnként és irányban egyezik. Ha nem, a megmaradt eltéréseket számlánként és mezőnként sorold fel.
+- [x] A Task 9 6. lépésének diagnosztikája a 100 számlán. Elvárt: mezőnként a hiányzó értékek és az `uncertain` hibák száma, a legproblémásabb fájlok listájával.
+- [x] Állj meg, és foglald össze a szakaszt a felhasználónak.
 
 ---
 

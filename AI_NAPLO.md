@@ -67,3 +67,11 @@ A parancsok kimenetének tömörítésére feltelepítettem az RTK-t. Egy `git s
 ## 7. Az 1. szakasz végrehajtása
 
 Az 1. szakaszt (konfiguráció, normalizálás, PDF-olvasás) teljes egészében lefuttattam a `/efficient-implementation 1` paranccsal. Mind a négy feladat elkészült a szakaszon belül, és a szakasz-ellenőrzés is lefutott. Az összes teszt átmegy (`pytest`: 70 teszt), a `ruff` és a `mypy` sem jelez hibát.
+
+## 8. A 2. szakasz végrehajtása
+
+A 2. szakaszt (szabályalapú kinyerés, ellenőrzés, irány) teljes egészében lefuttattam a `/efficient-implementation 2` paranccsal. Mind a hét feladat elkészült, és a szakasz-ellenőrzés is lefutott. Az összes teszt átmegy (`pytest`: 135 teszt), a `ruff` és a `mypy` sem jelez hibát. A 16 kézi referenciaszámla mezőnként és irányban is egyezik.
+
+Észrevétel: a `fattura_127-2026.pdf` határideje (`04/06/2026`) nem egyértelmű, mert a számlán egyik dátum sem dönti el a nap/hónap sorrendet. A helyes eredmény a május 5-i MNB EUR-árfolyammal számolt 2 744 euró, amelynek a júniusi kiadások között kell megjelennie. A sorrend a „Pagamento: 30 giorni data fattura” fizetési feltételből levezethető (május 5. + 30 nap = június 4.). Szabályként egyelőre nincs beépítve, így a számla most ellenőrzendő lesz, és kimarad a kimutatásból.
+
+Az ilyen nem egyértelmű eseteket a jövőben a felületen jelezzük, az okkal együtt. A jövőben a felületen meg lehessen nyitni a számlát, és kézzel lehessen felvinni a helyes értéket, például a határidőt. Ez az MVP-n túli bővítés: a PLAN.md UI1 döntése szerint az MVP-ben nincs kézi javítás.

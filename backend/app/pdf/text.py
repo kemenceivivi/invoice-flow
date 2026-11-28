@@ -108,17 +108,37 @@ def _segment(words: list[dict[str, Any]]) -> Segment:
     )
 
 
-def lines_from_words(page_number: int, words: list[dict[str, Any]]) -> tuple[Line, ...]:
-    """Group words (pdfplumber dicts with x0, x1, top, bottom, text, size) into lines."""
-    rows: list[list[dict[str, Any]]] = []
-    for word in sorted(words, key=lambda w: (float(w["top"]), float(w["x0"]))):
-        if rows and abs(float(word["top"]) - float(rows[-1][0]["top"])) <= LINE_TOLERANCE:
-            rows[-1].append(word)
+def _left_to_right(row: list[tuple[int, dict[str, Any]]]) -> list[dict[str, Any]]:
+    """Order a row's words by x, keeping runs drawn left to right together.
+
+    Text drawn over other text (a value printed across its label) would interleave
+    character-wise if sorted word by word; runs in content-stream order stay intact.
+    """
+    runs: list[list[dict[str, Any]]] = []
+    for _, word in sorted(row, key=lambda item: item[0]):
+        if runs and float(word["x0"]) >= float(runs[-1][-1]["x0"]):
+            runs[-1].append(word)
         else:
-            rows.append([word])
+            runs.append([word])
+    runs.sort(key=lambda run: float(run[0]["x0"]))
+    return [word for run in runs for word in run]
+
+
+def lines_from_words(page_number: int, words: list[dict[str, Any]]) -> tuple[Line, ...]:
+    """Group words (pdfplumber dicts with x0, x1, top, bottom, text, size) into lines.
+
+    ``words`` are in content-stream order (``use_text_flow=True``).
+    """
+    rows: list[list[tuple[int, dict[str, Any]]]] = []
+    ordered = sorted(enumerate(words), key=lambda item: (float(item[1]["top"]), item[0]))
+    for index, word in ordered:
+        if rows and abs(float(word["top"]) - float(rows[-1][0][1]["top"])) <= LINE_TOLERANCE:
+            rows[-1].append((index, word))
+        else:
+            rows.append([(index, word)])
     lines: list[Line] = []
-    for index, row in enumerate(rows, start=1):
-        row.sort(key=lambda w: float(w["x0"]))
+    for index, indexed_row in enumerate(rows, start=1):
+        row = _left_to_right(indexed_row)
         lines.append(
             Line(
                 id=f"p{page_number}:l{index}",
@@ -149,7 +169,7 @@ def read_pdf(path: Path) -> PdfText:
     try:
         with pdfplumber.open(path) as pdf:
             for number, page in enumerate(pdf.pages, start=1):
-                words = page.extract_words(extra_attrs=["size"])
+                words = page.extract_words(extra_attrs=["size"], use_text_flow=True)
                 pages.append(
                     Page(
                         number=number,

@@ -198,3 +198,9 @@ def extraction_from_json(d: dict[str, Any]) -> Extraction:
         kind=d.get("kind", "invoice"),
     )
 
+
+
+def issue(code: str, field: FieldName | None = None, message: str | None = None) -> Issue:
+    """An Issue with the severity and default message registered in ISSUE_CODES."""
+    severity, default = ISSUE_CODES[code]
+    return Issue(code=code, severity=severity, message=message or default, field=field)

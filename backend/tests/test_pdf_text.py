@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from app.extraction.schema import Extraction, Field, extraction_from_json, extraction_to_json
-from app.pdf.text import PdfReadError, read_pdf
+from app.pdf.text import PdfReadError, lines_from_words, read_pdf
 
 FIX = Path(__file__).parent / "fixtures" / "pdf"
 
@@ -42,3 +42,14 @@ def test_extraction_json_round_trip() -> None:
         "rules", {"gross_amount": Field(Decimal("-12.50"), "-12,50", 1, "p1:l3", "Total")}, {}, []
     )
     assert extraction_from_json(extraction_to_json(e)) == e
+
+
+def test_text_drawn_over_text_keeps_its_runs() -> None:
+    def word(text: str, x0: float, x1: float) -> dict[str, object]:
+        return {"text": text, "x0": x0, "x1": x1, "top": 340.0, "bottom": 350.0, "size": 10.0}
+
+    # Content-stream order: the label is drawn first, the value across its end afterwards.
+    words = [word("Total", 440, 460), word("due", 475, 490), word("8", 468, 473),
+             word("545,00", 479, 510), word("EUR", 526, 545)]  # fmt: skip
+    (line,) = lines_from_words(1, words)
+    assert line.text == "Total due 8 545,00 EUR"
