@@ -63,3 +63,7 @@ A `CLAUDE.md` a forrásdokumentumok szerepét, a munkamenetet, a takarékossági
 A skillt a `/efficient-implementation <szakasz>` paranccsal indítom. Csak az adott szakaszt tölti be, kipipálja a teljesített lépéseket, a commit-pontoknál és a szakasz végén megáll. Magától nem indulhat el, így nem kezd bele véletlenül az implementációba.
 
 A parancsok kimenetének tömörítésére feltelepítettem az RTK-t. Egy `git status` és `git log` futtatásán 57%-os tokenmegtakarítást mért.
+
+## 7. Az 1. szakasz végrehajtása
+
+Az 1. szakaszt (konfiguráció, normalizálás, PDF-olvasás) teljes egészében lefuttattam a `/efficient-implementation 1` paranccsal. Mind a négy feladat elkészült a szakaszon belül, és a szakasz-ellenőrzés is lefutott. Az összes teszt átmegy (`pytest`: 70 teszt), a `ruff` és a `mypy` sem jelez hibát.

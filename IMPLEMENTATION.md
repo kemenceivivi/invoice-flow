@@ -81,9 +81,9 @@ Eredmény: beállítások és alkalmazásgyár, a normalizálók, a PDF-olvasó 
 **Interfaces:**
 - Produces: `@dataclass(frozen=True) Settings` mezői: `database_path: Path`, `files_dir: Path`, `static_dir: Path`, `openrouter_api_key: str`, `openrouter_model: str`, `llm_base_url: str`, `llm_timeout_s: float`, `mnb_url: str`, `mnb_timeout_s: float`, `worker_concurrency: int`, `max_upload_mb: int`, valamint `llm_enabled` property (`bool(openrouter_api_key.strip())`). `load_settings(env: Mapping[str, str] = os.environ) -> Settings`. A `main.py` `create_app(settings: Settings) -> FastAPI` függvényt kap, a modulszintű `app = create_app(load_settings())` marad. A health a `settings.database_path`-t használja.
 
-- [ ] **Step 1: Fejlesztői környezet.** `cd backend && /opt/homebrew/bin/python3.12 -m venv .venv && .venv/bin/pip install -e '.[dev]'`. Elvárt: a meglévő `test_health.py` átmegy.
-- [ ] **Step 2: Függőségek a `pyproject.toml`-ba.** Futásidő: `pdfplumber>=0.11`, `sqlalchemy>=2.0`, `httpx>=0.28` (a dev listából áttéve), `python-multipart>=0.0.20`. Dev: `reportlab>=4.2`. Mypy override: `ignore_missing_imports = true` a `pdfplumber.*`, `pdfminer.*`, `reportlab.*` modulokra.
-- [ ] **Step 3: A hibás teszt megírása**
+- [x] **Step 1: Fejlesztői környezet.** `cd backend && /opt/homebrew/bin/python3.12 -m venv .venv && .venv/bin/pip install -e '.[dev]'`. Elvárt: a meglévő `test_health.py` átmegy.
+- [x] **Step 2: Függőségek a `pyproject.toml`-ba.** Futásidő: `pdfplumber>=0.11`, `sqlalchemy>=2.0`, `httpx>=0.28` (a dev listából áttéve), `python-multipart>=0.0.20`. Dev: `reportlab>=4.2`. Mypy override: `ignore_missing_imports = true` a `pdfplumber.*`, `pdfminer.*`, `reportlab.*` modulokra.
+- [x] **Step 3: A hibás teszt megírása**
 
 ```python
 def test_defaults_match_architecture() -> None:
@@ -106,11 +106,11 @@ def test_blank_key_disables_llm() -> None:
 
 A `test_health.py` a `create_app(replace(load_settings({}), database_path=tmp_path / "test.db"))` alkalmazást hívja, monkeypatch nélkül.
 
-- [ ] **Step 4: Futtatás.** `.venv/bin/pytest tests/test_config.py -v`. Elvárt: FAIL (`ModuleNotFoundError: app.config`).
-- [ ] **Step 5: `config.py` és `create_app` megírása.** A változónevek és az alapértelmezések az ARCHITECTURE.md 8. fejezetéből jönnek. A `create_app` egyelőre csak a health-et és a statikus mountot regisztrálja.
-- [ ] **Step 6: `.env.example`** a 8. fejezet összes változójával, `OPENROUTER_API_KEY=` üresen. `docker-compose.yml`: `env_file: [{path: .env, required: false}]`.
-- [ ] **Step 7: Ellenőrzés.** `.venv/bin/pytest && .venv/bin/ruff check . && .venv/bin/mypy`. Elvárt: minden zöld.
-- [ ] **Step 8: Commit-pont.** `chore: add settings, app factory and runtime dependencies`
+- [x] **Step 4: Futtatás.** `.venv/bin/pytest tests/test_config.py -v`. Elvárt: FAIL (`ModuleNotFoundError: app.config`).
+- [x] **Step 5: `config.py` és `create_app` megírása.** A változónevek és az alapértelmezések az ARCHITECTURE.md 8. fejezetéből jönnek. A `create_app` egyelőre csak a health-et és a statikus mountot regisztrálja.
+- [x] **Step 6: `.env.example`** a 8. fejezet összes változójával, `OPENROUTER_API_KEY=` üresen. `docker-compose.yml`: `env_file: [{path: .env, required: false}]`.
+- [x] **Step 7: Ellenőrzés.** `.venv/bin/pytest && .venv/bin/ruff check . && .venv/bin/mypy`. Elvárt: minden zöld.
+- [x] **Step 8: Commit-pont.** `chore: add settings, app factory and runtime dependencies`
 
 ---
 
@@ -125,7 +125,7 @@ A `test_health.py` a `create_app(replace(load_settings({}), database_path=tmp_pa
   - `DateOrder = Literal["DMY", "MDY", "YMD"]`; `detect_date_order(tokens: Iterable[str]) -> DateOrder | None`; `parse_date(raw: str, order: DateOrder | None) -> date | None`; `find_dates(text: str) -> list[str]`.
   - `parse_currency(raw: str) -> str | None` (ISO 4217); `find_currencies(text: str) -> list[str]`; `ISO_CURRENCIES: frozenset[str]` (a gyakori kódok, köztük a HUF, EUR, USD, GBP, PLN, CHF, CZK, RON, SEK, NOK, DKK, JPY, CAD, AUD).
 
-- [ ] **Step 1: A hibás tesztek megírása**
+- [x] **Step 1: A hibás tesztek megírása**
 
 ```python
 @pytest.mark.parametrize("raw,style,expected", [
@@ -187,14 +187,14 @@ def test_parse_currency(raw: str, expected: str | None) -> None:
     assert parse_currency(raw) == expected
 ```
 
-- [ ] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_normalize.py -v`. Elvárt: FAIL, importhiba.
-- [ ] **Step 3: Megvalósítás.** Ahol a teszt nem dönt, ezek a szabályok:
+- [x] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_normalize.py -v`. Elvárt: FAIL, importhiba.
+- [x] **Step 3: Megvalósítás.** Ahol a teszt nem dönt, ezek a szabályok:
   - **Döntő szám:** mindkét elválasztót tartalmazza (az utolsó a tizedesjel), vagy egyetlen elválasztója után nem pontosan 3 számjegy áll. A stílust a döntő számok többsége adja. Ha nincs döntő szám, a 3 jegyű csoport ezres tagolás.
   - **Ezres tagolás:** szóköz, NBSP (` `) és keskeny NBSP (` `) lehet. Negatív: kezdő `-`, záró `-` vagy zárójel.
   - **Hónapnevek:** a hét nyelv teljes és rövidített alakjai, ékezettel és anélkül. A lengyel birtokos eset is (`marca`, `kwietnia`).
   - **Dátumsorrend:** `DMY` vagy `MDY` akkor döntő, ha valamelyik rész 12-nél nagyobb. Ha nem az, `parse_date(order=None)` eredménye `None`.
-- [ ] **Step 4: Futtatás.** Ugyanaz a parancs. Elvárt: PASS.
-- [ ] **Step 5: Commit-pont.** `feat: normalize amounts, dates and currencies across languages`
+- [x] **Step 4: Futtatás.** Ugyanaz a parancs. Elvárt: PASS.
+- [x] **Step 5: Commit-pont.** `feat: normalize amounts, dates and currencies across languages`
 
 ---
 
@@ -209,7 +209,7 @@ def test_parse_currency(raw: str, expected: str | None) -> None:
   - `@dataclass(frozen=True) TaxKey(key: str, country: str, kind: Literal["hu", "eu_vat", "other"])`; `tax_key(raw: str, country_hint: str | None = None) -> TaxKey | None`.
   - `company.py`: `OWN_NAME`, `OWN_ADDRESS`, `OWN_TAX_ID`, `OWN_EU_VAT`, `OWN_TAX_KEY = "HU26481937"`; `is_own_tax_key(k: TaxKey | None) -> bool`; `is_own_name(name: str) -> bool`; `own_company_mentioned(text: str) -> bool`.
 
-- [ ] **Step 1: A hibás tesztek megírása** (kitalált külföldi adószámokkal, CLAUDE.md)
+- [x] **Step 1: A hibás tesztek megírása** (kitalált külföldi adószámokkal, CLAUDE.md)
 
 ```python
 def test_hungarian_forms_share_one_key() -> None:
@@ -243,15 +243,15 @@ def test_own_company_recognition() -> None:
     assert own_company_mentioned("Vevő: Nordwind Solutions Kft. Adószám: 26481937-2-43")
 ```
 
-- [ ] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_tax_ids.py -v`. Elvárt: FAIL.
-- [ ] **Step 3: Megvalósítás.**
+- [x] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_tax_ids.py -v`. Elvárt: FAIL.
+- [x] **Step 3: Megvalósítás.**
   - A magyar belföldi forma `\d{8}-\d-\d{2}`, a kulcs a törzsszám `HU` előtaggal.
   - A közösségi forma az EU-tagállamok előtagjával (`EL` és `XI` is), szóközök, pontok és kötőjelek nélkül.
   - A `GB` kód `other`, országgal együtt.
   - Előtag nélküli, nem magyar formánál a kulcs a számjegyek sora; ha van `country_hint`, elé kerül, és EU-országnál `eu_vat` lesz.
   - Az `is_own_name` kisbetűsít, elhagyja az írásjeleket és a cégformát (`kft`, `zrt`, `ltd`, `gmbh`, `sa`, `sarl`, `srl`, `sp z o o`), majd pontos egyezést néz.
-- [ ] **Step 4: Futtatás.** Elvárt: PASS.
-- [ ] **Step 5: Commit-pont.** `feat: normalize tax ids into partner keys and recognize own company`
+- [x] **Step 4: Futtatás.** Elvárt: PASS.
+- [x] **Step 5: Commit-pont.** `feat: normalize tax ids into partner keys and recognize own company`
 
 ---
 
@@ -290,7 +290,7 @@ Az `ISSUE_CODES` kezdeti tartalma. A későbbi feladatok bővíthetik, de ezeket
 | `info` | `huf_line_ignored`, `due_date_computed`, `credit_note` |
 | folyamat | `interrupted`, `internal`, `llm_unavailable`, `llm_invalid_response`, `fx_unavailable`, `fx_future_date`, `duplicate_mismatch` |
 
-- [ ] **Step 1: A fixtúragenerátor megírása.** A `make_pdfs.py` a `SPECS` alapján reportlabbal rajzol (`Canvas(..., invariant=1)`, hogy a kimenet bájtra determinisztikus legyen), és a `tests/fixtures/pdf/<name>.pdf` fájlba ment. Az elvárt értékeket kézzel írd a `specs.py`-ba, ne a kinyerő kimenetéből. Kitalált cégnevekkel és adószámokkal dolgozz; a mi cégünk adatai a feladatból jönnek.
+- [x] **Step 1: A fixtúragenerátor megírása.** A `make_pdfs.py` a `SPECS` alapján reportlabbal rajzol (`Canvas(..., invariant=1)`, hogy a kimenet bájtra determinisztikus legyen), és a `tests/fixtures/pdf/<name>.pdf` fájlba ment. Az elvárt értékeket kézzel írd a `specs.py`-ba, ne a kinyerő kimenetéből. Kitalált cégnevekkel és adószámokkal dolgozz; a mi cégünk adatai a feladatból jönnek.
 
 | Fixtúra | Mit tesztel | Kulcsértékek |
 |---|---|---|
@@ -319,8 +319,8 @@ Az `ISSUE_CODES` kezdeti tartalma. A későbbi feladatok bővíthetik, de ezeket
 | `corrupt` | a `hu_table` bájtjai félbevágva | F1 |
 | `not_a_pdf` | szövegfájl `.pdf` kiterjesztéssel | F1 (a feltöltésnél szűrjük) |
 
-- [ ] **Step 2: Generálás.** `.venv/bin/python -m tests.fixtures.make_pdfs`. Elvárt: 24 fájl a `tests/fixtures/pdf/` mappában, és egy második futtatás után a `git status` nem mutat változást.
-- [ ] **Step 3: A hibás tesztek megírása**
+- [x] **Step 2: Generálás.** `.venv/bin/python -m tests.fixtures.make_pdfs`. Elvárt: 24 fájl a `tests/fixtures/pdf/` mappában, és egy második futtatás után a `git status` nem mutat változást.
+- [x] **Step 3: A hibás tesztek megírása**
 
 ```python
 FIX = Path(__file__).parent / "fixtures" / "pdf"
@@ -349,21 +349,21 @@ def test_extraction_json_round_trip() -> None:
     assert extraction_from_json(extraction_to_json(e)) == e
 ```
 
-- [ ] **Step 4: Futtatás.** `.venv/bin/pytest tests/test_pdf_text.py -v`. Elvárt: FAIL.
-- [ ] **Step 5: Megvalósítás.**
+- [x] **Step 4: Futtatás.** `.venv/bin/pytest tests/test_pdf_text.py -v`. Elvárt: FAIL.
+- [x] **Step 5: Megvalósítás.**
   - A `read_pdf` a `pdfplumber` `page.extract_words()` kimenetéből dolgozik. A szavak egy sorba kerülnek, ha `top` értékük legfeljebb 3 ponttal tér el. Egy soron belül új szegmens kezdődik, ha a rés nagyobb a betűméret 1,5-szeresénél.
   - Titkosított fájlnál a pdfminer jelszóhibája `encrypted` lesz, más megnyitási hiba `corrupt_pdf`. Ha a teljes szöveg szóközök nélkül 20 karakternél rövidebb, `no_text`.
   - Diagnosztikai belépési pont: `python -m app.pdf.text <fájl>` soronként kiírja az azonosítót, az `x0` értéket és a szegmenseket.
-- [ ] **Step 6: Futtatás.** Elvárt: PASS. `.venv/bin/python -m app.pdf.text ../invoices/<bármelyik>.pdf` olvasható sorokat ír ki.
-- [ ] **Step 7: Commit-pont.** `feat: read PDF text with line ids and generate test invoices`
+- [x] **Step 6: Futtatás.** Elvárt: PASS. `.venv/bin/python -m app.pdf.text ../invoices/<bármelyik>.pdf` olvasható sorokat ír ki.
+- [x] **Step 7: Commit-pont.** `feat: read PDF text with line ids and generate test invoices`
 
 ---
 
 ### 1. szakasz ellenőrzése
 
-- [ ] `cd backend && .venv/bin/pytest && .venv/bin/ruff check . && .venv/bin/mypy`. Elvárt: minden zöld, a kimenetet idézd.
-- [ ] `.venv/bin/python -m app.pdf.text ../invoices/<fájl>.pdf` legalább három különböző nyelvű és egy többoldalas valódi számlára. Elvárt: olvasható sorok, oldalankénti sorazonosítóval, az oszlopok külön szegmensben. Írd le, ha valamelyik számla szövegrétege szokatlan.
-- [ ] Állj meg, és foglald össze a szakaszt a felhasználónak.
+- [x] `cd backend && .venv/bin/pytest && .venv/bin/ruff check . && .venv/bin/mypy`. Elvárt: minden zöld, a kimenetet idézd.
+- [x] `.venv/bin/python -m app.pdf.text ../invoices/<fájl>.pdf` legalább három különböző nyelvű és egy többoldalas valódi számlára. Elvárt: olvasható sorok, oldalankénti sorazonosítóval, az oszlopok külön szegmensben. Írd le, ha valamelyik számla szövegrétege szokatlan.
+- [x] Állj meg, és foglald össze a szakaszt a felhasználónak.
 
 ---
 
