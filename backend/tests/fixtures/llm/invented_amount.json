@@ -1,0 +1,63 @@
+{
+  "invoice_number": {
+    "value": "A-1",
+    "line_id": "p1:l1",
+    "raw": "A-1"
+  },
+  "issuer_name": {
+    "value": null,
+    "line_id": null,
+    "raw": null
+  },
+  "issuer_tax_id": {
+    "value": null,
+    "line_id": null,
+    "raw": null
+  },
+  "buyer_name": {
+    "value": null,
+    "line_id": null,
+    "raw": null
+  },
+  "buyer_tax_id": {
+    "value": null,
+    "line_id": null,
+    "raw": null
+  },
+  "issue_date": {
+    "value": null,
+    "line_id": null,
+    "raw": null
+  },
+  "fulfillment_date": {
+    "value": null,
+    "line_id": null,
+    "raw": null
+  },
+  "due_date": {
+    "value": null,
+    "line_id": null,
+    "raw": null
+  },
+  "currency": {
+    "value": "HUF",
+    "line_id": "p1:l2",
+    "raw": "Ft"
+  },
+  "gross_amount": {
+    "value": "9999",
+    "line_id": "p1:l2",
+    "raw": "9 999 Ft"
+  },
+  "net": {
+    "value": null,
+    "line_id": null,
+    "raw": null
+  },
+  "vat": {
+    "value": null,
+    "line_id": null,
+    "raw": null
+  },
+  "kind": "invoice"
+}

@@ -13,6 +13,7 @@ from app.api import settings as settings_api
 from app.api.errors import install_error_handlers
 from app.config import Settings, load_settings
 from app.db.session import init_db, make_engine, make_session_factory
+from app.extraction.llm import LlmClient, make_llm_extractor
 from app.fx.mnb_client import MnbApi, MnbClient
 from app.processing.pipeline import LlmExtractor, PipelineDeps
 from app.processing.queue import Worker, recover_on_startup
@@ -44,7 +45,18 @@ def create_app(
         init_db(engine)
         session_factory = make_session_factory(engine)
         settings.files_dir.mkdir(parents=True, exist_ok=True)
-        deps = PipelineDeps(session_factory, settings.files_dir, llm)
+        extractor = llm
+        if extractor is None and settings.llm_enabled:
+            extractor = make_llm_extractor(
+                LlmClient(
+                    settings.llm_base_url,
+                    settings.openrouter_api_key,
+                    settings.openrouter_model,
+                    settings.llm_timeout_s,
+                ),
+                session_factory,
+            )
+        deps = PipelineDeps(session_factory, settings.files_dir, extractor)
         client = mnb or MnbClient(settings.mnb_url, settings.mnb_timeout_s)
         worker = Worker(deps, client, settings.worker_concurrency)
         app.state.settings = settings

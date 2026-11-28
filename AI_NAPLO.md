@@ -90,3 +90,14 @@ A 16 referenciaszámlát a valódi MNB-árfolyammal is ellenőriztem: mind a 16 
 ## 10. A 4. szakasz végrehajtása
 
 A 4. szakaszt (tartós feldolgozás és API) teljes egészében lefuttattam a `/efficient-implementation 4` paranccsal. Elkészült az adatbázis, a háttérfeldolgozó, az FX-szakasz és a REST API. Mind a 211 teszt átmegy, a `ruff` és a `mypy` sem jelez hibát. A helyben futó backendre a 100 számla egy kérésben feltölthető: 99 `completed`, 1 `review` (`fattura_127-2026.pdf`), az ismételt feltöltés nem duplikál, és újraindítás után a megszakadt tételek újrapróbálhatók.
+
+## 11. Az 5. szakasz végrehajtása
+
+Az 5. szakaszt (felület, LLM-tartalék, Docker, README) a `/efficient-implementation 5` paranccsal futtattam le. Mind a 221 teszt átmegy, a `ruff`, a `mypy` és a frontend buildje is hibátlan.
+
+Hozzáadott részek:
+- LLM-tartalék: a bizonytalan számlák szövege sorazonosítókkal megy az OpenRouterre (`google/gemini-2.5-flash`), a válasz JSON-sémához kötött, és ugyanaz az ellenőrzés fut rá, mint a szabályalapú eredményre; a válaszokat eltároljuk, így ugyanarra a fájlra nem hívjuk újra a modellt.
+- Felület: feltöltés több fájllal és húzással, kötegenkénti darabszámokkal; vonaldiagram a fizetési határidő szerint; partnertábla; szűrhető, rendezhető számlalista a mezők forrásával, PDF-linkkel, újrapróbálással és törléssel.
+- README: indítás, architektúra, adatkinyerés, LLM, MNB-árfolyamok, ismert korlátok, továbbfejlesztési ötletek.
+
+Dockerben a 100 számlából 99 kész és 1 ellenőrzendő, a 16 referencia forintösszege és árfolyama egyezik. A felület kézi bejárása az én feladatom maradt.
