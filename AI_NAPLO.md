@@ -86,3 +86,7 @@ Hozzáadott részek:
 - Aggregálás: havi idősor a fizetési határidő szerint, üres hónapokkal; partnerenkénti összesítő bejövő és kimenő oszloppal.
 
 A 16 referenciaszámlát a valódi MNB-árfolyammal is ellenőriztem: mind a 16 forintösszeg és árfolyam egyezik, a szombati teljesítéseknél a pénteki árfolyammal.
+
+## 10. A 4. szakasz végrehajtása
+
+A 4. szakaszt (tartós feldolgozás és API) teljes egészében lefuttattam a `/efficient-implementation 4` paranccsal. Elkészült az adatbázis, a háttérfeldolgozó, az FX-szakasz és a REST API. Mind a 211 teszt átmegy, a `ruff` és a `mypy` sem jelez hibát. A helyben futó backendre a 100 számla egy kérésben feltölthető: 99 `completed`, 1 `review` (`fattura_127-2026.pdf`), az ismételt feltöltés nem duplikál, és újraindítás után a megszakadt tételek újrapróbálhatók.

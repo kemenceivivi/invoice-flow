@@ -1,12 +1,21 @@
+import logging
 import sqlite3
-from contextlib import closing
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager, closing
 from typing import Literal
 
 from fastapi import FastAPI, Response, status
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from app.api import documents, report, uploads
+from app.api import settings as settings_api
+from app.api.errors import install_error_handlers
 from app.config import Settings, load_settings
+from app.db.session import init_db, make_engine, make_session_factory
+from app.fx.mnb_client import MnbApi, MnbClient
+from app.processing.pipeline import LlmExtractor, PipelineDeps
+from app.processing.queue import Worker, recover_on_startup
 
 
 class HealthResponse(BaseModel):
@@ -14,8 +23,46 @@ class HealthResponse(BaseModel):
     database: Literal["ok", "error"]
 
 
-def create_app(settings: Settings) -> FastAPI:
-    app = FastAPI(title="InvoiceFlow")
+def _configure_logging() -> None:
+    if not logging.getLogger().handlers:
+        logging.basicConfig(
+            level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
+        )
+
+
+def create_app(
+    settings: Settings,
+    *,
+    mnb: MnbApi | None = None,
+    llm: LlmExtractor | None = None,
+    start_worker: bool = True,
+) -> FastAPI:
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        _configure_logging()
+        engine = make_engine(settings.database_path)
+        init_db(engine)
+        session_factory = make_session_factory(engine)
+        settings.files_dir.mkdir(parents=True, exist_ok=True)
+        deps = PipelineDeps(session_factory, settings.files_dir, llm)
+        client = mnb or MnbClient(settings.mnb_url, settings.mnb_timeout_s)
+        worker = Worker(deps, client, settings.worker_concurrency)
+        app.state.settings = settings
+        app.state.session_factory = session_factory
+        app.state.worker = worker
+        recover_on_startup(session_factory)
+        if start_worker:
+            worker.start()
+        try:
+            yield
+        finally:
+            worker.stop()
+            engine.dispose()
+
+    app = FastAPI(title="InvoiceFlow", lifespan=lifespan)
+    install_error_handlers(app)
+    for router in (settings_api.router, uploads.router, documents.router, report.router):
+        app.include_router(router, prefix="/api")
 
     @app.get("/api/health")
     def health(response: Response) -> HealthResponse:

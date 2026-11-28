@@ -1084,7 +1084,7 @@ Eredmény: a feltöltéstől a kimutatásig minden működik a felület nélkül
     - `commit_file(staged: StagedFile, files_dir: Path) -> Path` (`os.replace`); `pdf_path(files_dir: Path, sha256: str) -> Path`; `remove_file(files_dir: Path, sha256: str) -> None`.
   - `conftest.py`: `session_factory` fixture (ideiglenes SQLite-fájl, `init_db`).
 
-- [ ] **Step 1: A hibás tesztek megírása**
+- [x] **Step 1: A hibás tesztek megírása**
 
 ```python
 def test_wal_mode(session_factory) -> None:
@@ -1130,13 +1130,13 @@ A `new_invoice` fixture egy kitöltött `NewInvoice` a `conftest.py`-ban. A két
 
 `test_storage.py`: helyes sha256 és méret; `UploadRejected("not_pdf")` szöveges tartalomra; `UploadRejected("too_large")` a `max_bytes`-nál nagyobb fájlra; a `commit_file` után az ideiglenes fájl eltűnik, a cél létezik.
 
-- [ ] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_db.py tests/test_storage.py -v`. Elvárt: FAIL.
-- [ ] **Step 3: Megvalósítás** az ARCHITECTURE.md 3. fejezete szerint.
+- [x] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_db.py tests/test_storage.py -v`. Elvárt: FAIL.
+- [x] **Step 3: Megvalósítás** az ARCHITECTURE.md 3. fejezete szerint.
   - Pénz `TEXT` (`Decimal` ↔ `str` saját `TypeDecorator`-ral), dátum ISO `TEXT`, JSON oszlop `sqlalchemy.JSON`.
   - A `claim_queued` egyenkénti `UPDATE ... WHERE id=? AND status='queued'` és a `rowcount` ellenőrzése.
   - Az `insert_invoice` az `invoice_number_key` és a partner `tax_key` alapján tölti ki a kulcsmezőket.
-- [ ] **Step 4: Futtatás.** Elvárt: PASS.
-- [ ] **Step 5: Commit-pont.** `feat: add SQLite schema, repositories and file storage`
+- [x] **Step 4: Futtatás.** Elvárt: PASS.
+- [x] **Step 5: Commit-pont.** `feat: add SQLite schema, repositories and file storage`
 
 ---
 
@@ -1168,7 +1168,7 @@ egyébként                          -> partner + invoice beszúrása, waiting_f
 váratlan kivétel                   -> error, retryable=True, internal (stack trace a naplóba)
 ```
 
-- [ ] **Step 1: A hibás tesztek megírása.** Segédfüggvény: `enqueue(deps, fixture_name) -> int` a fixtúra-PDF-et a `files_dir`-be másolja a sha256-ja szerint, és `register_upload` hívással felveszi.
+- [x] **Step 1: A hibás tesztek megírása.** Segédfüggvény: `enqueue(deps, fixture_name) -> int` a fixtúra-PDF-et a `files_dir`-be másolja a sha256-ja szerint, és `register_upload` hívással felveszi.
 
 ```python
 def status(deps: PipelineDeps, doc_id: int) -> tuple[str, list[str]]:
@@ -1205,10 +1205,10 @@ def test_same_invoice_two_files_concurrently(deps) -> None:
     assert sorted(status(deps, d)[0] for d in (a, b)) == ["duplicate", "waiting_fx"]
 ```
 
-- [ ] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_pipeline.py -v`. Elvárt: FAIL.
-- [ ] **Step 3: Megvalósítás** a döntési táblázat szerint. A dokumentum `issues` mezője `error` esetén csak a fatális vagy folyamathibát tartalmazza, `review` esetén az összes `uncertain` hibát. Az `info` bejegyzések az `extraction` JSON-ban maradnak. Az `extraction` mezőbe kerülő JSON alakja: `{"final": ..., "alternate": ...}`. A `processor_version` a `PROCESSOR_VERSION` értékét kapja.
-- [ ] **Step 4: Futtatás.** Elvárt: PASS. A párhuzamos teszt tízszer egymás után is: `for i in $(seq 10); do .venv/bin/pytest tests/test_pipeline.py -k concurrently -q || break; done`.
-- [ ] **Step 5: Commit-pont.** `feat: process a document from PDF to accepted invoice`
+- [x] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_pipeline.py -v`. Elvárt: FAIL.
+- [x] **Step 3: Megvalósítás** a döntési táblázat szerint. A dokumentum `issues` mezője `error` esetén csak a fatális vagy folyamathibát tartalmazza, `review` esetén az összes `uncertain` hibát. Az `info` bejegyzések az `extraction` JSON-ban maradnak. Az `extraction` mezőbe kerülő JSON alakja: `{"final": ..., "alternate": ...}`. A `processor_version` a `PROCESSOR_VERSION` értékét kapja.
+- [x] **Step 4: Futtatás.** Elvárt: PASS. A párhuzamos teszt tízszer egymás után is: `for i in $(seq 10); do .venv/bin/pytest tests/test_pipeline.py -k concurrently -q || break; done`.
+- [x] **Step 5: Commit-pont.** `feat: process a document from PDF to accepted invoice`
 
 ---
 
@@ -1225,7 +1225,7 @@ Lépései: ARCHITECTURE.md 4. fejezet, „Árfolyam (FX-szakasz)”. Az ott nem 
 - Ha egy számlánál a `select_rate` `None`, és a lefedettség kezdete után sincs jegyzés, a visszatekintést duplázzuk (10, 20, 40 … nap), legfeljebb a `get_date_interval().start` napig.
 - MNB-hibánál minden érintett számla `waiting_fx` marad, a dokumentum `issues` mezőjébe `fx_unavailable` kerül. Sikeres feldolgozás után ezt töröljük.
 
-- [ ] **Step 1: A hibás tesztek megírása.** A `FakeMnb` naplózza a `get_rates` hívásokat, és egy szótárból válaszol. A `fail_times` paraméterével az első N hívás `MnbError`.
+- [x] **Step 1: A hibás tesztek megírása.** A `FakeMnb` naplózza a `get_rates` hívásokat, és egy szótárból válaszol. A `fail_times` paraméterével az első N hívás `MnbError`.
 
 ```python
 def test_huf_completes_without_calls(env) -> None:
@@ -1263,10 +1263,10 @@ def test_unsupported_currency_is_error_and_invoice_removed(env) -> None: ...   #
 def test_lookback_doubles_when_no_quote_in_ten_days(env) -> None: ...         # a hívások start dátuma 10, majd 20 nappal korábbi
 ```
 
-- [ ] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_fx_stage.py -v`. Elvárt: FAIL.
-- [ ] **Step 3: Megvalósítás** a fentiek szerint. A szükséges intervallum vége legfeljebb a `coverage_end(today, ...)`. A mai vagy jövőbeli teljesítés `fx_future_date`, amíg nincs mai jegyzés.
-- [ ] **Step 4: Futtatás.** Elvárt: PASS.
-- [ ] **Step 5: Commit-pont.** `feat: convert waiting invoices to HUF in a batched FX stage`
+- [x] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_fx_stage.py -v`. Elvárt: FAIL.
+- [x] **Step 3: Megvalósítás** a fentiek szerint. A szükséges intervallum vége legfeljebb a `coverage_end(today, ...)`. A mai vagy jövőbeli teljesítés `fx_future_date`, amíg nincs mai jegyzés.
+- [x] **Step 4: Futtatás.** Elvárt: PASS.
+- [x] **Step 5: Commit-pont.** `feat: convert waiting invoices to HUF in a batched FX stage`
 
 ---
 
@@ -1283,7 +1283,7 @@ def test_lookback_doubles_when_no_quote_in_ten_days(env) -> None: ...         # 
   - `recover_on_startup(session_factory) -> None`.
   - `create_app(settings: Settings, *, mnb: MnbApi | None = None, llm: LlmExtractor | None = None, start_worker: bool = True) -> FastAPI`. A lifespan létrehozza az engine-t, a `files_dir`-t és a `Worker`-t, lefuttatja a `recover_on_startup`-ot, és `start_worker` esetén elindítja a workert. Az `app.state.worker` és az `app.state.session_factory` elérhető.
 
-- [ ] **Step 1: A hibás tesztek megírása**
+- [x] **Step 1: A hibás tesztek megírása**
 
 ```python
 def test_run_once_processes_queue_then_fx(worker_env) -> None:
@@ -1304,10 +1304,10 @@ def test_exception_in_one_document_does_not_stop_loop(worker_env, monkeypatch) -
 def test_background_thread_wakes_on_signal(worker_env) -> None: ...   # start(), enqueue, wake(), legfeljebb 5 s várakozás, stop()
 ```
 
-- [ ] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_worker.py -v`. Elvárt: FAIL.
-- [ ] **Step 3: Megvalósítás.** Egy démonszál `threading.Event` jelzésre vár, legfeljebb `poll_interval_s` másodpercig. A dokumentumok `ThreadPoolExecutor(concurrency)` poolban futnak, az FX-szakasz mindig ugyanazon a szálon. A ciklusban minden kivételt naplózunk, és a ciklus folytatódik.
-- [ ] **Step 4: Futtatás.** Elvárt: PASS, a teljes csomag is zöld.
-- [ ] **Step 5: Commit-pont.** `feat: run processing in a background worker and recover on startup`
+- [x] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_worker.py -v`. Elvárt: FAIL.
+- [x] **Step 3: Megvalósítás.** Egy démonszál `threading.Event` jelzésre vár, legfeljebb `poll_interval_s` másodpercig. A dokumentumok `ThreadPoolExecutor(concurrency)` poolban futnak, az FX-szakasz mindig ugyanazon a szálon. A ciklusban minden kivételt naplózunk, és a ciklus folytatódik.
+- [x] **Step 4: Futtatás.** Elvárt: PASS, a teljes csomag is zöld.
+- [x] **Step 5: Commit-pont.** `feat: run processing in a background worker and recover on startup`
 
 ---
 
@@ -1325,7 +1325,7 @@ def test_background_thread_wakes_on_signal(worker_env) -> None: ...   # start(),
   - A pydantic modellek az `api/schemas.py`-ban vannak: `DocumentRow`, `InvoiceOut`, `PartyOut`, `PartnerRef`, `IssueOut`, `UploadFileResult`, `UploadResponse`, `ReportOut`, `MonthOut`, `PartnerOut`, `ExcludedOut`, `SettingsOut`, `ErrorOut`.
   - A hibaformátum `{"error": {"code", "message"}}`, egy kivételkezelő adja.
 
-- [ ] **Step 1: A hibás tesztek megírása.** A `client` fixture `create_app(settings, mnb=FakeMnb(...), start_worker=False)` alkalmazást ad. A feldolgozást a tesztben a `client.app.state.worker.run_once()` hívása indítja.
+- [x] **Step 1: A hibás tesztek megírása.** A `client` fixture `create_app(settings, mnb=FakeMnb(...), start_worker=False)` alkalmazást ad. A feldolgozást a tesztben a `client.app.state.worker.run_once()` hívása indítja.
 
 ```python
 def upload(client, *names: str) -> httpx.Response:
@@ -1369,13 +1369,13 @@ def test_settings_reports_llm_disabled(client) -> None:
     assert client.get("/api/settings").json() == {"llm_enabled": False, "llm_model": "google/gemini-2.5-flash"}
 ```
 
-- [ ] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_upload.py tests/test_api.py -v`. Elvárt: FAIL.
-- [ ] **Step 3: Megvalósítás.**
+- [x] **Step 2: Futtatás.** `.venv/bin/pytest tests/test_upload.py tests/test_api.py -v`. Elvárt: FAIL.
+- [x] **Step 3: Megvalósítás.**
   - A feltöltés az ARCHITECTURE.md 4. fejezete szerint fájlonként `stage_upload`, `register_upload` és `commit_file`, egy tranzakcióban. A végén `worker.wake()`.
   - `review` és `error` állapotú dokumentumnál az `invoice` mezőt az `extraction["final"]` adja, `gross_huf` nélkül.
   - Duplikátumnál a `duplicate_of` az eredeti dokumentum azonosítója.
-- [ ] **Step 4: Futtatás.** Elvárt: PASS, a teljes csomag, a `ruff` és a `mypy` is zöld.
-- [ ] **Step 5: Commit-pont.** `feat: expose upload, documents, report and settings API`
+- [x] **Step 4: Futtatás.** Elvárt: PASS, a teljes csomag, a `ruff` és a `mypy` is zöld.
+- [x] **Step 5: Commit-pont.** `feat: expose upload, documents, report and settings API`
 
 ---
 
@@ -1388,7 +1388,7 @@ def test_settings_reports_llm_disabled(client) -> None:
 **Interfaces:**
 - Produces: `POST /documents/{id}/retry` (`202` / `409`), `POST /fx/retry` (`202`), `DELETE /documents/{id}` (`204` / `409` / `404`), `DELETE /documents` (`204` / `409`). Viselkedésük: ARCHITECTURE.md 5. fejezet.
 
-- [ ] **Step 1: A hibás tesztek megírása**
+- [x] **Step 1: A hibás tesztek megírása**
 
 ```python
 def test_retry_only_retryable_errors(client) -> None: ...          # completed -> 409; error+retryable -> 202 és queued
@@ -1403,20 +1403,20 @@ def test_delete_refused_while_processing(client) -> None: ...      # queued doku
 def test_delete_all(client) -> None: ...
 ```
 
-- [ ] **Step 2–4:** futtatás (FAIL), megvalósítás, futtatás (PASS).
-- [ ] **Step 5: Commit-pont.** `feat: add retry and delete endpoints`
+- [x] **Step 2–4:** futtatás (FAIL), megvalósítás, futtatás (PASS).
+- [x] **Step 5: Commit-pont.** `feat: add retry and delete endpoints`
 
 ---
 
 ### 4. szakasz ellenőrzése
 
-- [ ] A teljes `pytest`, `ruff` és `mypy` zöld.
-- [ ] Helyi backend ideiglenes adatmappával: `DATABASE_PATH=/tmp/if/db.sqlite FILES_DIR=/tmp/if/files .venv/bin/uvicorn app.main:app --port 8000` (a scratchpad mappáját használd a `/tmp/if` helyett).
-- [ ] A 100 PDF egy kérésben: `cd ../invoices && curl -s -X POST http://localhost:8000/api/uploads $(for f in *.pdf; do printf -- '-F files=@%s ' "$f"; done)`. Elvárt: `202`, 100 fájl, mind `accepted`.
-- [ ] Néhány másodperc múlva `curl -s localhost:8000/api/documents` és `curl -s localhost:8000/api/report`. Elvárt: nincs `queued` vagy `processing` tétel, a `months` folyamatos, az `excluded` darabszámai megegyeznek a nem `completed` dokumentumokéval.
-- [ ] Ugyanaz a feltöltés még egyszer. Elvárt: mind `already_uploaded`, a számlák száma nem nő.
-- [ ] A backend leállítása feldolgozás közben (`Ctrl+C`), majd újraindítása. Elvárt: a megszakadt tétel `error` / `interrupted`, a többi folytatódik.
-- [ ] Állj meg, és foglald össze a szakaszt a felhasználónak (állapotonkénti darabszámok, a `review` és `error` tételek okai).
+- [x] A teljes `pytest`, `ruff` és `mypy` zöld.
+- [x] Helyi backend ideiglenes adatmappával: `DATABASE_PATH=/tmp/if/db.sqlite FILES_DIR=/tmp/if/files .venv/bin/uvicorn app.main:app --port 8000` (a scratchpad mappáját használd a `/tmp/if` helyett).
+- [x] A 100 PDF egy kérésben: `cd ../invoices && curl -s -X POST http://localhost:8000/api/uploads $(for f in *.pdf; do printf -- '-F files=@%s ' "$f"; done)`. Elvárt: `202`, 100 fájl, mind `accepted`.
+- [x] Néhány másodperc múlva `curl -s localhost:8000/api/documents` és `curl -s localhost:8000/api/report`. Elvárt: nincs `queued` vagy `processing` tétel, a `months` folyamatos, az `excluded` darabszámai megegyeznek a nem `completed` dokumentumokéval.
+- [x] Ugyanaz a feltöltés még egyszer. Elvárt: mind `already_uploaded`, a számlák száma nem nő.
+- [x] A backend leállítása feldolgozás közben (`Ctrl+C`), majd újraindítása. Elvárt: a megszakadt tétel `error` / `interrupted`, a többi folytatódik.
+- [x] Állj meg, és foglald össze a szakaszt a felhasználónak (állapotonkénti darabszámok, a `review` és `error` tételek okai).
 
 ---
 
