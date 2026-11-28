@@ -21,3 +21,16 @@ Olvasd el a docs/FELADAT.md-t, és gyűjtsd össze a technológiai és módszert
 Az első változatot két további prompttal finomítottam: kértem a szokatlan számlák (edge case-ek) kezelésének átgondolását és a felület kezdeti megtervezését.
 
 Hogy legyen mivel ellenőrizni az adatkinyerést, 16 minta-számla adatait kézzel kigyűjtöttem egy JSON-fájlba (`backend/tests/data/expected_invoices.json`). A mintát úgy választottam, hogy a nehezebb esetek is benne legyenek: több pénznem, kétoldalas számla, hétvégi teljesítés. A szokatlan esetekre később saját minta-számlákat is készítek.
+
+## 3. Technikai architektúra
+
+A véglegesített döntések alapján Claude-dal elkészíttettem a technikai architektúrát (`ARCHITECTURE.md`), még az implementációs terv előtt.
+
+Prompt:
+```
+A `docs/FELADAT.md` és a `PLAN.md` véglegesített döntései alapján készíts egy tömör, részletes technikai architektúrát `ARCHITECTURE.md` néven.
+
+Tervezd meg a komponenseket, mappaszerkezetet, adatmodellt, adatáramlást, API-végpontokat, állapotkezelést és hibakezelést.
+
+A lezárt döntéseket ne nyisd újra. Kerüld a túltervezést és a PLAN.md tartalmának ismétlését. Egyelőre ne térj át az implementációs tervre.
+```
