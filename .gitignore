@@ -1,5 +1,14 @@
+# Secrets (only the example file is committed)
 .env
+.env.*
+!.env.example
+
+# OS and editor
 .DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/settings.local.json
 
 # Python
 .venv/
@@ -9,11 +18,29 @@ build/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.coverage
+htmlcov/
 
-# Local SQLite data
+# Local SQLite data and uploaded files
+/data/
 backend/data/
 *.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
 
 # Frontend
 node_modules/
 dist/
+*.tsbuildinfo
+coverage/
+npm-debug.log*
+*.log
+
+# Sample invoices (local only, never commit)
+invoices/
+
+# Hand-made reference data from real invoices (local only, never commit)
+backend/tests/data/expected_invoices.json

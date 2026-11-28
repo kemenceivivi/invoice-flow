@@ -9,3 +9,15 @@ Claude kezdetben Jinja2-alapú frontendet javasolt, azonban a típusbiztonság, 
 Az architektúra kialakításánál a frontend és a backend elkülönítésére, a REST API-n keresztüli kommunikációra és az egyszerű Dockeres futtatásra törekedtem.
 
 A további technológiai döntéseket a konkrét fejlesztési igények alapján, a következő szakaszokra hagytam, elkerülve a túltervezést.
+
+## 2. Megvalósítási terv és referenciaadatok
+
+A tervezéshez a Claude Code superpowers:brainstorming skilljét használtam a technológiai lehetőségek feltárására és a döntést igénylő kérdések rendszerezésére.
+
+Kezdeti prompt:
+```
+Olvasd el a docs/FELADAT.md-t, és gyűjtsd össze a technológiai és módszertani döntéseket egy PLAN.md-ben, témák szerint, alternatívákkal és rövid, indokolt javaslatokkal. Részletes technikai tervet egyelőre ne készíts, először a döntéseket véglegesítsük.
+```
+Az első változatot két további prompttal finomítottam: kértem a szokatlan számlák (edge case-ek) kezelésének átgondolását és a felület kezdeti megtervezését.
+
+Hogy legyen mivel ellenőrizni az adatkinyerést, 16 minta-számla adatait kézzel kigyűjtöttem egy JSON-fájlba (`backend/tests/data/expected_invoices.json`). A mintát úgy választottam, hogy a nehezebb esetek is benne legyenek: több pénznem, kétoldalas számla, hétvégi teljesítés. A szokatlan esetekre később saját minta-számlákat is készítek.
