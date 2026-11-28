@@ -32,5 +32,34 @@ A `docs/FELADAT.md` és a `PLAN.md` véglegesített döntései alapján készít
 
 Tervezd meg a komponenseket, mappaszerkezetet, adatmodellt, adatáramlást, API-végpontokat, állapotkezelést és hibakezelést.
 
-A lezárt döntéseket ne nyisd újra. Kerüld a túltervezést és a PLAN.md tartalmának ismétlését. Egyelőre ne térj át az implementációs tervre.
+A lezárt döntéseket ne nyisd újra. Kerüld a túltervezést és a PLAN.md tartalmának ismétlését.
 ```
+
+## 4. Implementációs terv
+
+Az implementációs tervet (`IMPLEMENTATION.md`) Claude a `superpowers:writing-plans` skill-lel készítette el. Feladatonként rögzíti az érintett fájlokat, az interfészeket, a teszteket és a commit-pontokat, hogy a végrehajtás során ne kelljen újra dönteni.
+
+## 5. Szakaszokra bontás és végrehajtás
+
+Már a terv elkészítésekor kértem, hogy a megvalósítás ne egyetlen prompttal történjen, hanem öt, külön tesztelhető szakaszban:
+```
+Nem szeretném az egész feladatot egy prompttal megvalósítani. Kb. 5 részben legyen meg, de minden rész legyen valamilyen módon tesztelhető.
+```
+A terv így 25 feladatot tartalmaz öt szakaszba rendezve: alapok, adatkinyerés, árfolyam és aggregálás, feldolgozás és API, felület és Docker. Az adatkinyerés került előre, mert az a legkockázatosabb rész, így korán mérhető a kézi referenciaadatokon.
+
+A skill agentes végrehajtást (`superpowers:subagent-driven-development`) ajánlott. Ezt elvetettem, mert sok tokent használ, és a feladatokat úgyis átnézem. Helyette a `superpowers:executing-plans` skillt választottam, amellyel a Claude Code ugyanabban a munkamenetben, közvetlenül hajtja végre a tervet.
+
+## 6. Szabályfájl, saját skill és RTK
+
+A `CLAUDE.md` szabályfájlt és az `efficient-implementation` skillt azért hoztam létre, hogy az AI a terv szerint, szakaszonként haladjon, és takarékosan bánjon a kontextussal.
+
+Prompt (rövidítve):
+```
+Készíts egy tömör CLAUDE.md fájlt a projekt fejlesztési szabályaihoz, valamint egy efficient-implementation skillt. A fejlesztés szakaszonként, a superpowers:executing-plans skill-lel történjen, csak a szükséges dokumentumrészeket töltsd be, ne delegálj agenteknek, a commit-pontoknál állj meg, a commitot én végzem.
+```
+
+A `CLAUDE.md` a forrásdokumentumok szerepét, a munkamenetet, a takarékossági és tesztelési szabályokat, valamint az adatokra és titkokra vonatkozó tiltásokat tartalmazza. A fejlesztői parancsokat kivettem belőle, mert a tervben már szerepelnek.
+
+A skillt a `/efficient-implementation <szakasz>` paranccsal indítom. Csak az adott szakaszt tölti be, kipipálja a teljesített lépéseket, a commit-pontoknál és a szakasz végén megáll. Magától nem indulhat el, így nem kezd bele véletlenül az implementációba.
+
+A parancsok kimenetének tömörítésére feltelepítettem az RTK-t. Egy `git status` és `git log` futtatásán 57%-os tokenmegtakarítást mért.

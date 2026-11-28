@@ -397,19 +397,19 @@ A feltöltő mutatja az új, duplikált, feldolgozás alatt álló, ellenőrzend
 
 ### Referenciaadatok
 
-A helyi, gitből kizárt `backend/tests/data/expected_invoices.json` referenciaállomány a dokumentált előkészítés szerint 20 kézzel kigyűjtött számla adatait tartalmazza; ezt a megvalósításkor ellenőrizzük. A minta jól lefedi a nehéz eseteket:
+A helyi, gitből kizárt `backend/tests/data/expected_invoices.json` referenciaállomány 16 kézzel kigyűjtött számla adatait tartalmazza. A minta lefedettsége:
 
-- mind az öt pénznem (HUF, EUR, GBP, USD, PLN), 13 bejövő és 7 kimenő számla;
-- két kétoldalas számla, amelyeknél a végösszeget az oldalak között is ellenőrizni kell;
-- három hétvégi teljesítés, ahol a pénteki árfolyam érvényes;
-- 2025-ös teljesítési dátum 2026-os számlán;
-- devizás számla forintos ÁFA-sorral, amely nem a végösszeg;
+- mind az öt pénznem (8 EUR, 5 HUF, 1-1 USD, GBP, PLN), 11 bejövő és 5 kimenő számla;
+- egy kétoldalas számla, amelynél a végösszeget az oldalak között is ellenőrizni kell;
+- három szombati devizás teljesítés, ahol a pénteki árfolyam érvényes;
+- a hónap utolsó napjára eső teljesítés;
+- kilenc adószám-formátum (magyar belföldi, HU, DE, AT, ES, FR, IT, PL, GB közösségi, amerikai EIN);
 - a saját cégünk kétféle adószám-formátumban (`26481937-2-43`, `HU26481937`).
 
-A dokumentált MNB-egyeztetés szerint mind a 20 számla árfolyama és forintösszege egyezik; ezt a megvalósításkor ellenőrizzük.
+A devizás számlák referenciája az MNB-árfolyamot és a forintösszeget is tartalmazza; ezt a megvalósításkor a valódi MNB-válasszal ellenőrizzük.
 A teszt a fájlnév alapján párosítja a PDF-et az elvárt értékkel. Ez csak a tesztben van így, az alkalmazás a fájlnévre nem épít.
 
-A referenciaadatok mellett a fejlesztés során futtatott diagnosztika az oldalszámot, a szövegréteg olvashatóságát, a mezők elhelyezkedését és az ismétlődő értékeket vizsgálja, az eredeti PDF-ek módosítása nélkül. A meglévő 20-as referencia a kiindulópont; a fájlt és a korábbi MNB-egyeztetést a megvalósítás során külön ellenőrizzük. A cél a teljes 100-as készlet függetlenül ellenőrzött referenciaértéke. A saját generált PDF-ek az alap tesztcsomagban szerepeljenek, beleértve a jóváírást, többoldalas és kétnyelvű elrendezést, szöveg nélküli PDF-et és hiányos dátumokat. A várható értékeket nem a tesztelt kinyerő kimenetéből állítjuk elő.
+A referenciaadatok mellett a fejlesztés során futtatott diagnosztika az oldalszámot, a szövegréteg olvashatóságát, a mezők elhelyezkedését és az ismétlődő értékeket vizsgálja, az eredeti PDF-ek módosítása nélkül. A meglévő 16-os referencia a kiindulópont. A cél a teljes 100-as készlet függetlenül ellenőrzött referenciaértéke. A saját generált PDF-ek az alap tesztcsomagban szerepeljenek, beleértve a jóváírást, többoldalas és kétnyelvű elrendezést, szöveg nélküli PDF-et és hiányos dátumokat. A várható értékeket nem a tesztelt kinyerő kimenetéből állítjuk elő.
 
 ### Hogyan mérjük
 
