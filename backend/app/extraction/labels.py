@@ -90,7 +90,7 @@ LABELS: dict[LabelKey, tuple[str, ...]] = {
     ),
     "payment_terms": (
         "Fizetési feltétel", "Payment terms", "Zahlungsbedingungen", "Conditions de paiement",
-        "Condiciones de pago", "Termini di pagamento", "Warunki płatności",
+        "Condiciones de pago", "Termini di pagamento", "Pagamento", "Warunki płatności",
     ),
     "credit_note": (
         "Jóváíró számla", "Helyesbítő számla", "Sztornó", "Credit note", "Gutschrift", "Avoir",

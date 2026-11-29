@@ -1,4 +1,4 @@
-import type { Direction, DocumentStatus } from "./api";
+import type { DocumentStatus } from "./api";
 
 const hufFormat = new Intl.NumberFormat("hu-HU", { maximumFractionDigits: 0 });
 
@@ -37,7 +37,20 @@ export const STATUS_LABELS: Record<DocumentStatus, string> = {
   error: "Hibás",
 };
 
-export const DIRECTION_LABELS: Record<Direction, string> = {
-  incoming: "Bejövő",
-  outgoing: "Kimenő",
-};
+export const hufNumber = hufFormat;
+export const hufCompact = new Intl.NumberFormat("hu-HU", {
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+export const collator = new Intl.Collator("hu", { sensitivity: "base", numeric: true });
+
+/** "+1 234 Ft" / "-1 234 Ft" */
+export function formatSigned(n: number): string {
+  return `${n > 0 ? "+" : ""}${formatHuf(n)}`;
+}
+
+export function methodText(method: "rules" | "llm" | null): string {
+  if (method === "rules") return "Szabályalapú";
+  if (method === "llm") return "LLM-tartalék";
+  return "–";
+}

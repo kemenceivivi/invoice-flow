@@ -106,13 +106,48 @@ def _terms_days(raw: str) -> int | None:
     return int(m.group(1) or m.group(2)) if m else None
 
 
+def _first_date_token(raw: str) -> str | None:
+    tokens = find_dates(raw)
+    return tokens[0] if tokens else None
+
+
+def _order_from_terms(pdf: PdfText, hits: Sequence[LabelHit]) -> DateOrder | None:
+    """The only order in which the issue date plus the payment days gives the due date."""
+    issued = _distinct(_candidates(pdf, hits, "issue_date", _first_date_token))
+    due = _distinct(_candidates(pdf, hits, "due_date", _first_date_token))
+    terms = _distinct(_candidates(pdf, hits, "payment_terms", _terms_days))
+    if not len(issued) == len(due) == len(terms) == 1:
+        return None
+    orders: tuple[DateOrder, ...] = ("DMY", "MDY")
+    matching: list[DateOrder] = []
+    for order in orders:
+        start, end = parse_date(issued[0].value, order), parse_date(due[0].value, order)
+        if start and end and start + timedelta(days=terms[0].value) == end:
+            matching.append(order)
+    return matching[0] if len(matching) == 1 else None
+
+
+def document_date_order(pdf: PdfText, hits: Sequence[LabelHit]) -> tuple[DateOrder | None, bool]:
+    """Day/month order of the document, and whether the payment terms decided it.
+
+    Decisive dates (a day above 12) come first, the terms only settle what they leave open.
+    """
+    order = detect_date_order(find_dates(pdf.full_text()))
+    if order in ("DMY", "MDY"):
+        return order, False
+    from_terms = _order_from_terms(pdf, hits)
+    return (from_terms, True) if from_terms else (order, False)
+
+
 def pick_dates(
     pdf: PdfText, hits: Sequence[LabelHit]
 ) -> tuple[dict[FieldName, Field], list[Issue]]:
     """Fill issue_date, fulfillment_date and due_date."""
-    order = detect_date_order(find_dates(pdf.full_text()))
+    order, from_terms = document_date_order(pdf, hits)
     fields: dict[FieldName, Field] = {}
     issues: list[Issue] = []
+    if from_terms:
+        issues.append(issue("date_order_from_terms"))
     for name, key in _DATE_FIELDS:
         ambiguous: list[str] = []
         values = _distinct(_candidates(pdf, hits, key, _date_parser(order, ambiguous)))

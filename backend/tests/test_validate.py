@@ -1,6 +1,8 @@
 from datetime import date
 from decimal import Decimal
 
+import pytest
+
 from app.extraction.schema import Extraction, Field
 from app.extraction.validate import validate
 from tests.pdf_builder import make_pdf
@@ -43,3 +45,25 @@ def test_due_before_issue_is_uncertain() -> None:
     )
     issue = next(i for i in validate(e, PDF) if i.code == "due_date_before_issue")
     assert issue.severity == "uncertain"
+
+
+@pytest.mark.parametrize(
+    ("value", "accepted"), [(date(2026, 6, 3), True), (date(2026, 3, 6), False)]
+)
+def test_date_order_from_payment_terms_applies_to_the_source_check(
+    value: date, accepted: bool
+) -> None:
+    pdf = make_pdf(
+        [
+            [
+                (50, 100, "Invoice date: 04/05/2026"),
+                (50, 200, "Due date: 03/06/2026"),
+                (50, 300, "Payment terms: 30 days"),
+            ]
+        ]
+    )
+    line = next(ln for ln in pdf.pages[0].lines if "Due date" in ln.text)
+    due = Field(value, "03/06/2026", 1, line.id, "llm")
+    issues = validate(Extraction("llm", {"due_date": due}, {}, []), pdf)
+    rejected = ("value_not_in_source", "due_date") in {(i.code, i.field) for i in issues}
+    assert rejected is not accepted

@@ -2,7 +2,7 @@ import logging
 import sqlite3
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, closing
-from typing import Literal
+from typing import Any, Literal
 
 from fastapi import FastAPI, Response, status
 from fastapi.staticfiles import StaticFiles
@@ -22,6 +22,15 @@ from app.processing.queue import Worker, recover_on_startup
 class HealthResponse(BaseModel):
     status: Literal["ok", "error"]
     database: Literal["ok", "error"]
+
+
+class RevalidatedStaticFiles(StaticFiles):
+    """Without Cache-Control, browsers may show the cached UI without asking the server."""
+
+    def file_response(self, *args: Any, **kwargs: Any) -> Response:
+        response = super().file_response(*args, **kwargs)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
 
 
 def _configure_logging() -> None:
@@ -90,7 +99,8 @@ def create_app(
     # The built frontend is only present in the Docker image; in local development Vite
     # serves it. Mounted last so that it never shadows the /api routes.
     if settings.static_dir.is_dir():
-        app.mount("/", StaticFiles(directory=settings.static_dir, html=True), name="frontend")
+        frontend = RevalidatedStaticFiles(directory=settings.static_dir, html=True)
+        app.mount("/", frontend, name="frontend")
 
     return app
 

@@ -57,6 +57,7 @@ ISSUE_CODES: dict[str, tuple[Severity, str]] = {
         "A forintos átszámítást figyelmen kívül hagytuk, az MNB-árfolyammal számolunk.",
     ),
     "due_date_computed": ("info", "A fizetési határidőt a fizetési feltételből számoltuk."),
+    "date_order_from_terms": ("info", "A nap/hónap sorrendet a fizetési feltétel döntötte el."),
     "credit_note": ("info", "Jóváíró vagy sztornó számla, negatív összeggel számít."),
     # processing
     "interrupted": ("fatal", "A feldolgozás megszakadt, újrapróbálható."),

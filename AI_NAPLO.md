@@ -101,3 +101,11 @@ Hozzáadott részek:
 - README: indítás, architektúra, adatkinyerés, LLM, MNB-árfolyamok, ismert korlátok, továbbfejlesztési ötletek.
 
 Dockerben a 100 számlából 99 kész és 1 ellenőrzendő, a 16 referencia forintösszege és árfolyama egyezik. A felület kézi bejárása az én feladatom maradt.
+
+## 12. A felület átdolgozása
+
+Az 5. szakaszban elkészült felületet nem találtam elég felhasználóbarátnak, ezért a GPT-Image segítségével terveket generáltattam. Kiválasztottam azt, amelyik a legjobban tetszett, és ez alapján készült el az új felület.
+
+Két szempontra figyeltem:
+- A felület legyen reszponzív.
+- A fájlfeltöltés és a törlés gombja az oldal bármely pontján elérhető legyen.

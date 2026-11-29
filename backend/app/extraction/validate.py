@@ -3,9 +3,11 @@
 from datetime import date
 from decimal import Decimal
 
+from app.extraction.labels import find_all_labels
 from app.extraction.normalize.currency import find_currencies, parse_currency
-from app.extraction.normalize.dates import detect_date_order, find_dates, parse_date
+from app.extraction.normalize.dates import find_dates, parse_date
 from app.extraction.normalize.numbers import detect_number_style, find_amounts, parse_amount
+from app.extraction.rules import document_date_order
 from app.extraction.schema import FIELD_NAMES, Extraction, Field, FieldName, Issue, issue
 from app.pdf.text import PdfText
 
@@ -23,7 +25,7 @@ class _Reparser:
     def __init__(self, pdf: PdfText, credit_note: bool) -> None:
         text = pdf.full_text()
         self.style = detect_number_style(find_amounts(text))
-        self.order = detect_date_order(find_dates(text))
+        self.order, _ = document_date_order(pdf, find_all_labels(pdf))
         self.credit_note = credit_note
 
     def matches(self, name: FieldName, f: Field) -> bool:
