@@ -63,6 +63,10 @@ ISSUE_CODES: dict[str, tuple[Severity, str]] = {
     "interrupted": ("fatal", "A feldolgozás megszakadt, újrapróbálható."),
     "internal": ("fatal", "Belső hiba a feldolgozás közben."),
     "llm_unavailable": ("info", "Az LLM-tartalék nem érhető el."),
+    "llm_limit_reached": (
+        "info",
+        "Az LLM napi híváskorlátja elfogyott, másnap újrapróbálható.",
+    ),
     "llm_invalid_response": ("info", "Az LLM érvénytelen választ adott."),
     "fx_unavailable": ("info", "Az MNB-árfolyam most nem érhető el, később újrapróbáljuk."),
     "fx_future_date": ("info", "A teljesítés napjára még nincs MNB-árfolyam."),

@@ -141,6 +141,15 @@ class RateCoverage(Base):
     end_date: Mapped[date] = mapped_column(DateText)
 
 
+class LlmUsage(Base):
+    """Requests sent to the LLM per UTC day; not tied to documents, so a delete keeps it."""
+
+    __tablename__ = "llm_usage"
+
+    day: Mapped[str] = mapped_column(primary_key=True)
+    calls: Mapped[int]
+
+
 class LlmResult(Base):
     __tablename__ = "llm_results"
 

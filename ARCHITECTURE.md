@@ -308,9 +308,10 @@ Időkorlátok: LLM `LLM_TIMEOUT_S` (alapértelmezés 60), MNB `MNB_TIMEOUT_S` (1
 | `FILES_DIR` | `/data/files` | |
 | `STATIC_DIR` | `/app/static` | meglévő |
 | `OPENROUTER_API_KEY` | üres → LLM kikapcsolva | |
-| `OPENROUTER_MODEL` | `google/gemini-2.5-flash` | |
+| `OPENROUTER_MODEL` | `openai/gpt-4.1-mini` | |
 | `LLM_BASE_URL` | `https://openrouter.ai/api/v1` | |
 | `LLM_TIMEOUT_S` | `60` | |
+| `LLM_MAX_CALLS_PER_DAY` | `200` | kérés naponta (UTC), `0`: egy sem |
 | `MNB_URL` | `http://www.mnb.hu/arfolyamok.asmx` | |
 | `MNB_TIMEOUT_S` | `15` | |
 | `WORKER_CONCURRENCY` | `3` | |

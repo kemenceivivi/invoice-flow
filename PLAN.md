@@ -217,14 +217,15 @@ Például az `1.234` lehet ezerkétszázharmincnégy vagy egy egész kétszázha
 
 #### C2. Melyik modell legyen az alapértelmezett?
 
-Az alapértelmezett modell `google/gemini-2.5-flash`, az `OPENROUTER_MODEL` változóval felülírható. Egyetlen konfigurálható OpenAI-kompatibilis kliens, alapértelmezésben OpenRouter (`LLM_BASE_URL=https://openrouter.ai/api/v1`).
+Az alapértelmezett modell `openai/gpt-4.1-mini`, az `OPENROUTER_MODEL` változóval felülírható. Egyetlen konfigurálható OpenAI-kompatibilis kliens, alapértelmezésben OpenRouter (`LLM_BASE_URL=https://openrouter.ai/api/v1`).
 
 | Lehetőség | Előny | Hátrány |
 |---|---|---|
-| **Gemini 2.5 Flash** | Kedvező költség, gyors feldolgozás | Bonyolult elrendezéseknél pontosságot kell mérni |
+| Gemini 2.5 Flash | Kedvező költség, gyors feldolgozás | A kapott kulccsal nem érhető el |
+| **GPT-4.1 mini** | Kedvező költség, ZDR-szolgáltatón is elérhető | Bonyolult elrendezéseknél pontosságot kell mérni |
 | Erősebb általános modell | Jobb eredményt adhat a nehéz eseteken | Nagyobb költség és késleltetés |
 
-> **Döntés: Gemini 2.5 Flash.** Az elérhetőséget, sémakövetést és pontosságot ellenőrizzük; a feladatban kapott kulcsot nem használjuk fejlesztési modelltesztekre.
+> **Döntés: GPT-4.1 mini.** Az eredeti döntés a Gemini 2.5 Flash volt, de a feladatban kapott kulccsal nem érhető el (a fiók ZDR-korlátozása miatt `404`). A kapott kulcsot nem használjuk fejlesztési modelltesztekre; a napi hívásszámot az `LLM_MAX_CALLS_PER_DAY` korlátozza.
 
 #### C3. A teljes számlát kérjük az LLM-től, vagy csak a hiányzó mezőket?
 
@@ -350,7 +351,7 @@ A minta-számlák között nem mind fordul elő, de a kiértékelés új száml�
 | B2 | Bruttó végösszeg | címkelista + ellenőrzés | Címkelista + kontextus + ellenőrzés |
 | B3 | Formátumok | dokumentumonként | Dokumentumkontextus |
 | C1 | LLM bemenet | strukturált szöveg, forráshivatkozás | Strukturált szöveg, forráshivatkozás |
-| C2 | Alapértelmezett modell | Gemini 2.5 Flash | `google/gemini-2.5-flash`, konfigurálható |
+| C2 | Alapértelmezett modell | Gemini 2.5 Flash | `openai/gpt-4.1-mini`, konfigurálható (a Gemini a kapott kulccsal nem érhető el) |
 | C3 | LLM terjedelme | a teljes számla | Teljes számla |
 | C4 | LLM ellenőrzése | séma + forrásbizonyíték + üzleti ellenőrzések | Séma + forrásbizonyíték + üzleti ellenőrzés |
 | C5 | Kulcs nélkül | elindul, csak szabályokkal | Elindul, csak szabályokkal |

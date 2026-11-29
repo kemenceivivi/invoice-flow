@@ -7,14 +7,15 @@ exactly like the rule-based result.
 import json
 import logging
 import re
-from datetime import date
+from collections.abc import Callable
+from datetime import UTC, date, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
 import httpx
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.db.repositories import llm_cache_get, llm_cache_put
+from app.db.repositories import llm_cache_get, llm_cache_put, llm_usage_acquire
 from app.extraction.normalize.currency import parse_currency
 from app.extraction.schema import (
     FIELD_NAMES,
@@ -28,7 +29,12 @@ from app.extraction.schema import (
     issue,
 )
 from app.pdf.text import PdfText
-from app.processing.pipeline import LlmExtractor, LlmInvalidResponse, LlmUnavailable
+from app.processing.pipeline import (
+    LlmExtractor,
+    LlmInvalidResponse,
+    LlmLimitReached,
+    LlmUnavailable,
+)
 
 log = logging.getLogger(__name__)
 
@@ -74,6 +80,24 @@ net és vat (nettó és ÁFA összesen), kind: invoice, credit_note (jóváíró
 proforma (díjbekérő, előlegbekérő)."""
 
 
+def _utc_today() -> str:
+    return datetime.now(UTC).date().isoformat()
+
+
+def daily_limit(
+    session_factory: sessionmaker[Session], limit: int, today: Callable[[], str] = _utc_today
+) -> Callable[[], None]:
+    """A check to run before every request; raises LlmLimitReached when the day is used up."""
+
+    def acquire() -> None:
+        with session_factory.begin() as s:
+            granted = llm_usage_acquire(s, today(), limit)
+        if not granted:
+            raise LlmLimitReached(f"{limit} calls per day used up")
+
+    return acquire
+
+
 class LlmClient:
     """OpenRouter-compatible chat completions with a JSON-schema response format."""
 
@@ -84,12 +108,14 @@ class LlmClient:
         model: str,
         timeout_s: float,
         transport: httpx.BaseTransport | None = None,
+        before_request: Callable[[], None] | None = None,
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.api_key = api_key
         self.model = model
         self.timeout_s = timeout_s
         self.transport = transport
+        self.before_request = before_request
 
     def complete_json(self, system: str, user: str, schema: dict[str, Any]) -> dict[str, Any]:
         body = {
@@ -104,6 +130,8 @@ class LlmClient:
         headers = {"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"}
         last = "no attempt"
         for _ in range(2):  # one retry on timeout, 429 and 5xx
+            if self.before_request is not None:
+                self.before_request()
             try:
                 with httpx.Client(transport=self.transport, timeout=self.timeout_s) as http:
                     response = http.post(

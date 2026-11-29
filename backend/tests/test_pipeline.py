@@ -11,7 +11,12 @@ from app.db.repositories import get_document, register_upload
 from app.extraction.rules import extract_rules
 from app.extraction.schema import Extraction
 from app.pdf.text import PdfText
-from app.processing.pipeline import LlmUnavailable, PipelineDeps, process_document
+from app.processing.pipeline import (
+    LlmLimitReached,
+    LlmUnavailable,
+    PipelineDeps,
+    process_document,
+)
 
 FIX = Path(__file__).parent / "fixtures" / "pdf"
 
@@ -102,6 +107,19 @@ def test_llm_unavailable_is_retryable_and_keeps_rules(deps: PipelineDeps) -> Non
         doc = get_document(s, d)
         assert doc is not None and doc.retryable is True
         assert doc.extraction is not None and doc.extraction["final"]["method"] == "rules"
+
+
+def test_llm_limit_is_reported_and_retryable(deps: PipelineDeps) -> None:
+    def limited(pdf: PdfText, sha: str) -> Extraction:
+        raise LlmLimitReached("200 calls today")
+
+    deps = replace(deps, llm=limited)
+    d = enqueue(deps, "no_fulfillment")
+    process_document(d, deps)
+    assert status(deps, d) == ("error", ["llm_limit_reached"])
+    with deps.session_factory() as s:
+        doc = get_document(s, d)
+        assert doc is not None and doc.retryable is True
 
 
 def test_same_invoice_other_file_is_duplicate_with_mismatch(deps: PipelineDeps) -> None:

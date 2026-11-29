@@ -13,7 +13,7 @@ from app.api import settings as settings_api
 from app.api.errors import install_error_handlers
 from app.config import Settings, load_settings
 from app.db.session import init_db, make_engine, make_session_factory
-from app.extraction.llm import LlmClient, make_llm_extractor
+from app.extraction.llm import LlmClient, daily_limit, make_llm_extractor
 from app.fx.mnb_client import MnbApi, MnbClient
 from app.processing.pipeline import LlmExtractor, PipelineDeps
 from app.processing.queue import Worker, recover_on_startup
@@ -62,6 +62,7 @@ def create_app(
                     settings.openrouter_api_key,
                     settings.openrouter_model,
                     settings.llm_timeout_s,
+                    before_request=daily_limit(session_factory, settings.llm_max_calls_per_day),
                 ),
                 session_factory,
             )

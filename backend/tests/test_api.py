@@ -61,7 +61,7 @@ def test_pdf_download_and_404(client: TestClient) -> None:
 def test_settings_reports_llm_disabled(client: TestClient) -> None:
     assert client.get("/api/settings").json() == {
         "llm_enabled": False,
-        "llm_model": "google/gemini-2.5-flash",
+        "llm_model": "openai/gpt-4.1-mini",
     }
 
 

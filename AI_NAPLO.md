@@ -109,3 +109,9 @@ Az 5. szakaszban elkészült felületet nem találtam elég felhasználóbarátn
 Két szempontra figyeltem:
 - A felület legyen reszponzív.
 - A fájlfeltöltés és a törlés gombja az oldal bármely pontján elérhető legyen.
+
+## 13. Az LLM-modell cseréje
+
+Az alapértelmezett modellt `google/gemini-2.5-flash`-ről `openai/gpt-4.1-mini`-re cseréltem. A Gemini a feladathoz kapott kulccsal `404`-es hibát adott, mert a kulcshoz tartozó OpenRouter-fiókban ZDR-korlátozás van (csak adatmegőrzés nélküli szolgáltató használható). Ez addig nem derült ki, mert a 100 számlát a szabályok LLM nélkül is megoldják.
+
+Az új modellel egyszer, egy kitalált számlán kipróbáltam a tartalékot az alkalmazáson keresztül. A szabályok a „Bruttó végösszeg” címkét nem ismerték fel, az LLM igen: a számla kész lett.

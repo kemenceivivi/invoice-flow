@@ -17,6 +17,7 @@ from app.db.models import (
     ExchangeRate,
     Invoice,
     LlmResult,
+    LlmUsage,
     Partner,
     RateCoverage,
     now_iso,
@@ -261,6 +262,23 @@ def llm_cache_put(
         )
         .on_conflict_do_nothing()
     )
+
+
+def llm_usage_acquire(s: Session, day: str, limit: int) -> bool:
+    """Count one request if the day's limit allows it; a single statement, so it is atomic."""
+    if limit <= 0:
+        return False
+    granted = s.execute(
+        sqlite_insert(LlmUsage)
+        .values(day=day, calls=1)
+        .on_conflict_do_update(
+            index_elements=[LlmUsage.day],
+            set_={"calls": LlmUsage.calls + 1},
+            where=LlmUsage.calls < limit,
+        )
+        .returning(LlmUsage.calls)
+    ).scalar_one_or_none()
+    return granted is not None
 
 
 # --- report ---------------------------------------------------------------------------------

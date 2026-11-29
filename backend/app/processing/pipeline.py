@@ -40,6 +40,10 @@ class LlmUnavailable(Exception):
     """The LLM could not be reached (timeout, 429/5xx after a retry)."""
 
 
+class LlmLimitReached(LlmUnavailable):
+    """The daily call limit is used up; no request was sent."""
+
+
 class LlmInvalidResponse(Exception):
     """The LLM answered, but not according to the schema."""
 
@@ -236,7 +240,12 @@ def _process(doc_id: int, deps: PipelineDeps) -> None:
         try:
             llm = _evaluate(deps.llm(pdf, sha), pdf)
         except (LlmUnavailable, LlmInvalidResponse) as exc:
-            code = "llm_unavailable" if isinstance(exc, LlmUnavailable) else "llm_invalid_response"
+            if isinstance(exc, LlmLimitReached):
+                code = "llm_limit_reached"
+            elif isinstance(exc, LlmUnavailable):
+                code = "llm_unavailable"
+            else:
+                code = "llm_invalid_response"
             log.warning("document %s: %s (%s)", doc_id, code, exc)
             _finish(
                 deps, doc_id, "error", [issue_json(code)], retryable=True, final=rules.extraction
