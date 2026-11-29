@@ -4,6 +4,8 @@ Webalkalmazás, amely a feltöltött PDF-számlákból kinyeri a számlaadatokat
 
 A cégünk a Nordwind Solutions Kft. (`26481937-2-43`, `HU26481937`). Bejövő a számla, ha mi vagyunk a vevő, és kimenő, ha mi állítottuk ki.
 
+![alt text](image.png)
+
 ## Indítás
 
 ```bash
